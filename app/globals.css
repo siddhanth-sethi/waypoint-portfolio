@@ -1,0 +1,506 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   WAYPOINT tokens. Night is the default world state; Day is "icy morning".
+   Colour rules (no red, no dominant orange) are enforced by lib/color.test.ts
+   and WCAG AA pairs by lib/contrast.test.ts. Never weaken either test.
+   ========================================================================= */
+
+@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
+
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg: #070a12;
+  --bg-elev: #0d1220;
+  --surface-glass: rgba(13, 18, 32, 0.55);
+  --line: rgba(226, 236, 255, 0.1);
+  --line-strong: rgba(226, 236, 255, 0.22);
+  --text: #eef2fa;
+  --text-muted: #8a93a8;
+  --accent: #6ee7c8;
+  --accent-2: #a78bfa;
+  --accent-3: #9ad7ff;
+  --gold-pale: #eadfb4;
+  --aurora: linear-gradient(120deg, #6ee7c8 0%, #9ad7ff 45%, #a78bfa 100%);
+  --scrim: linear-gradient(180deg, rgba(7, 10, 18, 0) 0%, rgba(7, 10, 18, 0.72) 100%);
+  /* Blue-hour atmosphere used by the static hero mock and poster fallback. */
+  --atmos-top: #0b1330;
+  --atmos-mid: #1b1f4a;
+  --atmos-low: #123b45;
+  --grain-opacity: 0.035;
+
+  /* Frame geometry */
+  --frame-inset: 16px;
+  --frame-radius: 14px;
+  --rail-w: 0px;
+  --topbar-h: 56px;
+  --cut: 12px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --frame-inset: 24px;
+    --rail-w: 72px;
+    --topbar-h: 64px;
+  }
+}
+
+[data-theme="day"] {
+  color-scheme: light;
+
+  --bg: #e8edf3;
+  --bg-elev: #f4f7fa;
+  --surface-glass: rgba(244, 247, 250, 0.6);
+  --line: rgba(11, 16, 32, 0.1);
+  --line-strong: rgba(11, 16, 32, 0.22);
+  --text: #0b1020;
+  --text-muted: #5a6378;
+  /* Darkened from the brief's #0E9E86 / #2F8FD6 / #B9A66A to pass AA (DECISIONS D-013). */
+  --accent: #0a7664;
+  --accent-2: #6d4ae0;
+  --accent-3: #216ea7;
+  --gold-pale: #95854b;
+  --aurora: linear-gradient(120deg, #0a7664 0%, #216ea7 45%, #6d4ae0 100%);
+  --scrim: linear-gradient(180deg, rgba(232, 237, 243, 0) 0%, rgba(232, 237, 243, 0.8) 100%);
+  --atmos-top: #cfdcec;
+  --atmos-mid: #dfe3f4;
+  --atmos-low: #d3ebe9;
+  --grain-opacity: 0.045;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-glass: var(--surface-glass);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-gold: var(--gold-pale);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-display-active), var(--font-geist-sans), sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+/* Display-font candidates for Checkpoint 1. The chosen one stays; the rest are deleted. */
+:root {
+  --font-display-active: var(--font-unbounded);
+  --display-weight: 800;
+  /* Unbounded's heavy E has an angled stem that collides with S at the brief's −0.04em (D-014). */
+  --display-track: -0.01em;
+  --xl-fit: 12.8cqi;
+}
+[data-display="syne"] {
+  --font-display-active: var(--font-syne);
+  --display-weight: 800;
+  --display-track: -0.035em;
+  --xl-fit: 9.9cqi;
+}
+[data-display="space"] {
+  --font-display-active: var(--font-space-grotesk);
+  --display-weight: 700;
+  --display-track: -0.045em;
+  --xl-fit: 19.6cqi;
+}
+
+/* ---------------------------------------------------------------- base */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  line-height: 1.55;
+  transition:
+    background-color 0.9s var(--ease-in-out),
+    color 0.9s var(--ease-in-out);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent-2) 35%, transparent);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-3);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- type */
+
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-track);
+  line-height: 0.9;
+  text-transform: uppercase;
+  /* 72→200px per brief, but never wider than the frame: the viewport term wins below ~560px (D-014). */
+  /* Fits "SIDDHANTH" exactly to its container (parent needs `@container`), capped at the brief's 200px.
+     --xl-fit is 10000 / (width of the name at 100px) per font, measured in Chromium (D-014). */
+  font-size: min(12.5rem, var(--xl-fit));
+}
+@utility type-display-l {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-track);
+  line-height: 0.92;
+  text-transform: uppercase;
+  font-size: clamp(2rem, min(1rem + 7vw, 10vw), 7.5rem);
+}
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: calc(var(--display-track) * 0.6);
+  line-height: 1;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.5rem);
+}
+@utility type-h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+}
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6875rem, 0.66rem + 0.1vw, 0.75rem);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Signature move: one glyph per heading is a hollow 1px outline until read or scanned. */
+.glyph-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--text);
+  transition: color 0.7s var(--ease-out);
+}
+.glyph-hollow[data-filled="true"] {
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------- chamfer
+   A 45° cut on the top-left and bottom-right corners. The element itself is
+   never clipped (so focus rings and tooltips can escape); its layers are.  */
+
+@utility chamfer-clip {
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+.chamfer {
+  position: relative;
+  isolation: isolate;
+  --ring: polygon(
+    evenodd,
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut),
+    var(--cut) 0,
+    calc(var(--cut) + 0.41px) 1px,
+    1px calc(var(--cut) + 0.41px),
+    1px calc(100% - 1px),
+    calc(100% - var(--cut) - 0.41px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - var(--cut) - 0.41px),
+    calc(100% - 1px) 1px,
+    calc(var(--cut) + 0.41px) 1px
+  );
+}
+.chamfer > .chamfer-bg,
+.chamfer > .chamfer-sweep,
+.chamfer::before,
+.chamfer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.chamfer > .chamfer-bg,
+.chamfer > .chamfer-sweep {
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+.chamfer > .chamfer-bg {
+  z-index: -2;
+}
+.chamfer > .chamfer-sweep {
+  z-index: -1;
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale 0.3s var(--ease-out);
+}
+/* Hover and keyboard focus behave the same: the fill sweeps in left → right. */
+.chamfer:hover > .chamfer-sweep,
+.chamfer:focus-visible > .chamfer-sweep {
+  scale: 1 1;
+}
+/* 1px chamfered border: outer path + inner path, filled even-odd. */
+.chamfer::before {
+  background: var(--chamfer-border, var(--line-strong));
+  clip-path: var(--ring);
+  transition: background-color 0.3s var(--ease-out);
+}
+/* Focus ring: 2px, 4px outside the shape, same chamfer (cut grows by 4px·(2−√2)). */
+.chamfer::after {
+  --c2: calc(var(--cut) + 2.34px);
+  inset: -4px;
+  background: var(--accent-3);
+  opacity: 0;
+  clip-path: polygon(
+    evenodd,
+    var(--c2) 0,
+    100% 0,
+    100% calc(100% - var(--c2)),
+    calc(100% - var(--c2)) 100%,
+    0 100%,
+    0 var(--c2),
+    var(--c2) 0,
+    calc(var(--c2) + 0.83px) 2px,
+    2px calc(var(--c2) + 0.83px),
+    2px calc(100% - 2px),
+    calc(100% - var(--c2) - 0.83px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - var(--c2) - 0.83px),
+    calc(100% - 2px) 2px,
+    calc(var(--c2) + 0.83px) 2px
+  );
+}
+.chamfer:focus-visible {
+  outline: none;
+}
+.chamfer:focus-visible::after {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- brackets */
+
+.brackets {
+  position: relative;
+}
+.brackets > .bracket {
+  position: absolute;
+  width: var(--bracket-size, 10px);
+  height: var(--bracket-size, 10px);
+  border-color: var(--bracket-color, var(--text));
+  pointer-events: none;
+  transition:
+    transform 0.3s var(--ease-out),
+    opacity 0.3s var(--ease-out);
+}
+.brackets > .bracket-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.brackets > .bracket-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.brackets > .bracket-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.brackets > .bracket-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.brackets[data-state="idle"] > .bracket {
+  opacity: 0;
+}
+.brackets[data-state="idle"] > .bracket-tl {
+  transform: translate(4px, 4px);
+}
+.brackets[data-state="idle"] > .bracket-tr {
+  transform: translate(-4px, 4px);
+}
+.brackets[data-state="idle"] > .bracket-bl {
+  transform: translate(4px, -4px);
+}
+.brackets[data-state="idle"] > .bracket-br {
+  transform: translate(-4px, -4px);
+}
+.brackets[data-state="idle"]:hover > .bracket,
+.brackets[data-state="idle"]:focus-within > .bracket {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- glass */
+
+@utility glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* ---------------------------------------------------------------- grain
+   Unifies DOM and (later) WebGL. SVG turbulence, stepped so it never smears. */
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.8s steps(4) infinite;
+}
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3%, 2%);
+  }
+  50% {
+    transform: translate(2%, -3%);
+  }
+  75% {
+    transform: translate(-2%, -1%);
+  }
+}
+
+/* ---------------------------------------------------------------- live dot */
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: pulse 2.4s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- rail progress
+   Scroll-driven with zero JS where supported; static elsewhere. */
+
+.rail-progress {
+  transform-origin: top center;
+  transform: scaleY(0.04);
+}
+@supports (animation-timeline: scroll()) {
+  .rail-progress {
+    animation: rail-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes rail-grow {
+  from {
+    transform: scaleY(0.04);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------------------------------------------------------------- marquee */
+
+.marquee-track {
+  animation: marquee 15s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.2s !important;
+    scroll-behavior: auto !important;
+  }
+  .grain,
+  .live-dot::after,
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- leader line draw */
+
+.leader-draw {
+  animation: leader-draw 1.2s var(--ease-out) 0.3s forwards;
+}
+@keyframes leader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leader-draw {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* Statement type for the word-fill reveal (brief §7.4B): large but quiet, so it never competes with display. */
+@utility type-statement {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem);
+}
