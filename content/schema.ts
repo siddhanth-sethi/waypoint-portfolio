@@ -1,0 +1,81 @@
+// schema — zod schemas for everything in /content. lib/content.ts parses at import, so bad content fails the build.
+import { z } from "zod";
+
+/** A value that may still be a `[PLACEHOLDER]` token (DECISIONS D-001). */
+export const maybe = z.string().min(1);
+const url = z
+  .string()
+  .regex(
+    /^(https?:\/\/|mailto:|\/|#|\[[A-Z0-9_]+\]$)/,
+    "must be a URL, path, anchor or placeholder",
+  );
+
+export const link = z.object({ label: z.string(), href: url });
+
+export const attunement = z.object({
+  id: z.enum(["direction", "structure", "form", "record", "transmission", "play"]),
+  name: z.string(),
+  discipline: z.string(),
+  passive: z.string(),
+  proof: z.array(z.object({ text: z.string(), href: url.optional() })).min(1),
+});
+
+export const mission = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  codename: z.string(),
+  title: z.string(),
+  status: z.enum(["shipped", "in-progress"]),
+  year: maybe,
+  stack: z.array(z.string()).min(1),
+  summary: z.string(),
+  objective: z.string(),
+  objectives: z.array(z.string()).length(3),
+  /** Headline numbers; each may be a placeholder until real measurements exist. */
+  metrics: z.array(z.object({ value: maybe, label: z.string() })),
+  architecture: z.array(z.object({ name: z.string(), role: z.string() })),
+  links: z.object({ repo: maybe, live: maybe }),
+  caseStudy: z.object({
+    problem: maybe,
+    decisions: z.array(z.object({ title: z.string(), body: z.string() })).or(maybe),
+    results: maybe,
+    next: maybe,
+  }),
+});
+
+export const journeyNode = z.object({
+  kind: z.enum(["main", "side"]),
+  title: z.string(),
+  org: z.string(),
+  when: maybe,
+  bullets: z.array(z.string()).max(3),
+  chips: z.array(z.string()),
+  href: url.optional(),
+});
+
+export const article = z.object({
+  slug: z.string(),
+  type: z.enum(["blog", "research", "tutorial"]),
+  title: z.string(),
+  venue: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  minutes: z.number().int().positive(),
+  tags: z.array(z.string()),
+  href: url,
+  abstract: z.string(),
+});
+
+export const service = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  includes: z.array(z.string()),
+  timeline: maybe,
+  price: maybe,
+});
+
+export const game = z.object({
+  name: z.string(),
+  mechanic: z.string(),
+  insight: z.string(),
+  seed: z.number().int(),
+});

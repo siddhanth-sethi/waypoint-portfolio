@@ -113,3 +113,59 @@ Measured on the production build: React DOM + the Next 16 runtime alone are ~166
 - GSAP is only ever dynamically imported.
 
 Result: `/` is 172 KB gz. `tests/e2e/budget.spec.ts` fails CI above 180 KB. `/lab/hero` is 181 KB because the mock is a client component (for the lab-only headline switcher); the production hero in Phase 2 is a server component with client islands (RoleCycler, ChamferButton). **Phase 2 constraint:** every section is a server component by default, and interactive parts are small islands or lazy.
+
+---
+
+## Phase 2 — content and structure
+
+### D-023 · Content is typed TS + zod; MDX tooling is deferred until there is long-form content
+
+Every `/content` module is validated by `lib/content.ts` at import, so invalid content fails the build. The same module strips placeholders (D-001) and derives section `enabled` flags and waypoint indices; hidden sections leave no gaps in `001 / 010`. Case studies are structured fields rather than MDX, because the only real long-form content today is the resume bullets. Velite / content-collections gets picked when Siddhanth writes the first case study or article. Adding it now would ship tooling with nothing to process.
+
+### D-024 · Darwix AI is shown without dates
+
+Reverses the Phase 0 note. The internship is stated as fact in both the brief and `portfolio-vision.md`; only the dates, scope and impact are unconfirmed. Hiding the only PM role would hide the Product Manager claim's main evidence. The Journey node, the Direction attunement and Recruiter Mode show role, org and "Conversational AI for the BFSI sector"; the dates and impact bullets are placeholders.
+
+### D-025 · Live stats: server fetchers, zod, snapshot fallback, no token required
+
+`lib/stats/fetchers.ts` calls LeetCode's public GraphQL and GitHub's REST API plus the public contributions calendar (the same data as the profile page). `GITHUB_TOKEN` is optional, and only raises rate limits. Results are validated with zod; any failure falls back to `content/stats.snapshot.json`, labelled **CACHED**. The snapshot was generated from the live APIs (not written by hand) and is refreshed every 6h by `.github/workflows/stats-snapshot.yml`, which only commits when a stat actually changes. Pages and `/api/stats/*` revalidate hourly (ISR). Zero-valued vanity stats (GitHub stars) are omitted rather than shown as 0; everything else is exactly what the API returns.
+
+### D-026 · Staying inside 180 KB: dependencies removed
+
+Next 16 + React 19 take ~166 KB gz before any app code. To fit Phase 2:
+
+- `next-themes` was replaced by a 1-line pre-paint script (`lib/theme.ts`) plus a `useSyncExternalStore` hook. Same `localStorage("theme")` key, no flash.
+- `zustand` was replaced by a ~30-line external store (`lib/store.ts`).
+- Client components use inline SVG icons (`components/hud/Icons.tsx`). `lucide-react` remains only in server components, where it ships no JS.
+- Toasts and the commission form are split with `React.lazy`, not `next/dynamic`, which saves its loadable runtime. The form is still server-rendered, and posts as a plain `<form>` before hydration.
+- The Odometer uses CSS transitions (overshoot curve) instead of Motion springs.
+
+Result: `/` 179.9 KB, `/?mode=recruiter` 176.4 KB. `tests/e2e/budget.spec.ts` measures the scripts the server HTML requests; the earlier version counted chunks loaded later on demand, which is wrong. **Phase 3 constraint:** Lenis, the overlays, the cursor and achievements must load lazily (after idle or on first use), or the budget breaks.
+
+### D-027 · Commission form: server action + Resend REST, honeypot, in-memory limiter
+
+React 19 `useActionState` with a server action; zod validates; a hidden `company` honeypot "succeeds" silently; 3 submissions per IP per 10 minutes. Delivery goes through Resend's REST endpoint with `fetch`, so there's no SDK dependency. Without `RESEND_API_KEY`, the form tells the visitor it isn't connected and gives the email address; it never pretends to send. Known limit: the rate limiter is per server instance, so on Vercel it resets across cold starts and regions. Upgrade to Vercel KV / Upstash in Phase 6 if spam appears.
+
+### D-028 · Recruiter Mode is its own static route behind a proxy rewrite
+
+Reading `searchParams` on `/` would make the home page dynamic. Instead, `proxy.ts` (Next 16's renamed middleware) rewrites `/?mode=recruiter` to `/recruiter`, and both stay static with ISR. The canonical URL for the dossier is `/?mode=recruiter`, the link Siddhanth pastes into applications.
+
+### D-029 · Phase 2 visuals are real, static architecture, not screenshots
+
+Missions show an SVG schematic of LogStream's architecture (from the resume bullets) and GraphSTL's own example graph, with the Dijkstra path lit, beside the matching C++. The path comes from `lib/graph/dijkstra.ts`, which is unit-tested against the claim shown in the code comment ("cost = 8, path = A C D F"). Phase 5 replaces both with the playable simulations. On phones, the LogStream schematic scrolls sideways at a legible size instead of shrinking.
+
+### D-030 · GraphSTL facts come from its repository, not the brief
+
+The repo shows namespace `custom_stl`, `graph<T, Weight = int, bool IsDirected = false>`, 12 algorithms (11 free functions + `cyclePresent()`), 46 tests, g++ CI with `-Wall -Wextra -Wpedantic`, vcpkg, and a Dijkstra benchmark. The site says "46 unit tests" (the resume says "45+"). TypeScript is **not** listed in GraphSTL's stack, because the repo contains none; the resume's claim is queued in CONTENT_TODO.
+
+### D-031 · No placeholder, phone number or Codeforces can reach a page
+
+`tests/e2e/smoke.spec.ts` fetches every route (plus `/rss.xml`) and fails on any `[TOKEN]` in the rendered HTML, any "codeforces", or the phone number. The same suite runs axe on six routes × two themes × two viewports, after scrolling so scrubbed reveals are settled.
+
+### D-032 · Frame changes for real pages
+
+- The Map and Settings icons are removed until Phase 3, rather than shipping dead buttons.
+- Night/Day moves into the bottom HUD, since Settings doesn't exist yet.
+- The HUD hint is empty unless a real hint exists; the hero keeps its own "Scroll down to explore."
+- A scroll-spy (one IntersectionObserver per consumer) drives the active nav item and the `003 / 010` index.
+- Sub-pages use `nav={false}`. Recruiter Mode swaps the top-right button to "Explore full experience" and drops the rail and grain.

@@ -4,7 +4,10 @@ import { hero } from "@/content/hero";
 
 export function StaticVista() {
   return (
-    <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[100dvh] min-h-[640px] overflow-hidden"
+    >
       <div
         className="absolute inset-0 transition-[background] duration-1000"
         style={{
@@ -15,19 +18,23 @@ export function StaticVista() {
             linear-gradient(180deg, var(--atmos-top), var(--bg) 92%)`,
         }}
       />
-      {/* Cloud sea: soft stacked bands */}
+      {/* Cloud sea: soft stacked bands, kept clear of the bottom edge so the next section never sits on one. */}
       {[0, 1, 2].map((k) => (
         <div
           key={k}
           className="absolute inset-x-[-10%] rounded-[50%] blur-2xl"
           style={{
-            bottom: `${-18 + k * 9}%`,
+            bottom: `${16 + k * 9}%`,
             height: `${34 - k * 6}%`,
             background: `color-mix(in oklab, var(--text) ${7 - k * 2}%, transparent)`,
           }}
         />
       ))}
       <Crystal />
+      <div
+        className="absolute inset-x-0 bottom-0 h-1/2"
+        style={{ background: "linear-gradient(180deg, transparent 0%, var(--bg) 70%)" }}
+      />
       {/* Left scrim keeps the HUD text independent of the world (brief §5.2). */}
       <div
         className="absolute inset-y-0 left-0 w-full lg:w-[62%]"

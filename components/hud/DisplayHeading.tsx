@@ -9,11 +9,13 @@ type Props = {
   as?: ElementType;
   size?: "xl" | "l" | "h2";
   className?: string;
+  id?: string;
 };
 
 const sizes = { xl: "type-display-xl", l: "type-display-l", h2: "type-h2" } as const;
 
 export function DisplayHeading({
+  id,
   text,
   hollow,
   filled = false,
@@ -23,7 +25,7 @@ export function DisplayHeading({
 }: Props) {
   const i = hollow ?? -1;
   return (
-    <Tag className={`${sizes[size]} ${className}`}>
+    <Tag id={id} className={`${sizes[size]} ${className}`}>
       {i >= 0 && i < text.length ? (
         <>
           {text.slice(0, i)}

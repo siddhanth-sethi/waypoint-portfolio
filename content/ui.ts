@@ -2,8 +2,7 @@
 
 export const ui = {
   recruiterMode: "Recruiter mode",
-  map: "Waypoint map",
-  settings: "Settings",
+  exploreFull: "Explore full experience",
   hints: {
     scroll: "Scroll to explore ↓",
     scan: "Hold F to scan",

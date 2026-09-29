@@ -92,25 +92,13 @@
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
 }
 
-/* Display-font candidates for Checkpoint 1. The chosen one stays; the rest are deleted. */
+/* Display face: Unbounded (Checkpoint 1). Its heavy E collides with S below −0.01em (D-014). */
 :root {
   --font-display-active: var(--font-unbounded);
   --display-weight: 800;
-  /* Unbounded's heavy E has an angled stem that collides with S at the brief's −0.04em (D-014). */
   --display-track: -0.01em;
+  /* 10000 ÷ width of "SIDDHANTH" at 100px → the name fills its container exactly. */
   --xl-fit: 12.8cqi;
-}
-[data-display="syne"] {
-  --font-display-active: var(--font-syne);
-  --display-weight: 800;
-  --display-track: -0.035em;
-  --xl-fit: 9.9cqi;
-}
-[data-display="space"] {
-  --font-display-active: var(--font-space-grotesk);
-  --display-weight: 700;
-  --display-track: -0.045em;
-  --xl-fit: 19.6cqi;
 }
 
 /* ---------------------------------------------------------------- base */
@@ -160,7 +148,8 @@ body {
   letter-spacing: var(--display-track);
   line-height: 0.92;
   text-transform: uppercase;
-  font-size: clamp(2rem, min(1rem + 7vw, 10vw), 7.5rem);
+  /* Fits an 11-letter word ("COMMISSIONS") in Unbounded to its container; parent needs `@container`. */
+  font-size: min(7.5rem, 10cqi);
 }
 @utility type-h2 {
   font-family: var(--font-display);
@@ -503,4 +492,11 @@ body {
   letter-spacing: -0.025em;
   line-height: 1.12;
   font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem);
+}
+
+@keyframes mission-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
 }

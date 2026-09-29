@@ -1,67 +1,68 @@
-// Odometer — mechanical counter: each digit rolls on its own spring, staggered, once in view (brief §7.4G).
+// Odometer — mechanical counter: each digit rolls into place, staggered, once in view (brief §7.4G).
+// CSS transitions with a slight overshoot stand in for springs, so it costs no animation library (D-022).
 "use client";
 
-import * as m from "motion/react-m";
 import { useRef } from "react";
-import { useHydrated } from "@/lib/useHydrated";
-import { MotionScope } from "@/components/providers/MotionScope";
 import { useInViewOnce, usePrefersReducedMotion } from "@/lib/hooks";
-import { spring, stagger } from "@/lib/motion";
+import { stagger } from "@/lib/motion";
+import { useHydrated } from "@/lib/useHydrated";
 
-type Props = { value: string; className?: string; replay?: number };
+type Props = { value: string; className?: string };
 
 const DIGITS = "0123456789";
 
-export function Odometer({ value, className = "", replay = 0 }: Props) {
+export function Odometer({ value, className = "" }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInViewOnce(ref);
   const reduce = usePrefersReducedMotion();
-  const live = inView || reduce;
   // Until hydration the real number is plain text, so it reads correctly without JS. The outer span
-  // persists across the switch so useInView keeps observing the same element.
-  const mounted = useHydrated();
+  // persists across the switch so the observer keeps watching the same element.
+  const hydrated = useHydrated();
+  const live = inView || reduce;
   let digitIndex = 0;
 
   return (
     <span ref={ref} className={`inline-flex tabular-nums ${className}`}>
-      {!mounted ? (
+      {!hydrated ? (
         value
       ) : (
-        <MotionScope>
+        <>
           <span className="sr-only">{value}</span>
           {[...value].map((ch, i) => {
             if (!DIGITS.includes(ch)) {
               return (
-                <span key={`${i}-${replay}`} aria-hidden="true">
+                <span key={i} aria-hidden="true">
                   {ch}
                 </span>
               );
             }
-            const d = Number(ch);
             const delay = digitIndex++ * stagger.base;
             return (
               <span
-                key={`${i}-${replay}`}
+                key={i}
                 aria-hidden="true"
                 className="relative inline-block h-[1em] overflow-hidden leading-none"
               >
                 <span className="invisible">{ch}</span>
-                <m.span
+                <span
                   className="absolute inset-x-0 top-0 flex flex-col"
-                  initial={false}
-                  animate={{ y: live ? `${-d * 10}%` : "0%" }}
-                  transition={reduce ? { duration: 0 } : { ...spring.soft, delay }}
+                  style={{
+                    transform: `translateY(${live ? -Number(ch) * 10 : 0}%)`,
+                    transition: reduce
+                      ? "none"
+                      : `transform 1.1s cubic-bezier(0.34, 1.25, 0.64, 1) ${delay}s`,
+                  }}
                 >
                   {[...DIGITS].map((n) => (
                     <span key={n} className="block h-[1em] leading-none">
                       {n}
                     </span>
                   ))}
-                </m.span>
+                </span>
               </span>
             );
           })}
-        </MotionScope>
+        </>
       )}
     </span>
   );

@@ -1,7 +1,6 @@
-// store — global UI state (brief §12). Grows phase by phase; Phase 1 holds overlays and toasts.
-import { create } from "zustand";
-
-export type Overlay = "map" | "settings" | null;
+// store — global UI state (brief §12) as a tiny external store (no dependency, D-026).
+// Phase 2 holds toasts; overlays, scan, photo and achievements join it in later phases.
+import { useSyncExternalStore } from "react";
 
 export type Toast = {
   id: number;
@@ -11,20 +10,31 @@ export type Toast = {
   kind: "achievement" | "info";
 };
 
-type UiState = {
-  overlay: Overlay;
-  openOverlay: (o: Overlay) => void;
-  toasts: Toast[];
-  pushToast: (t: Omit<Toast, "id">) => void;
-  dismissToast: (id: number) => void;
-};
+type State = { toasts: Toast[] };
 
+let state: State = { toasts: [] };
+const listeners = new Set<() => void>();
 let nextId = 1;
 
-export const useUi = create<UiState>((set) => ({
-  overlay: null,
-  openOverlay: (overlay) => set({ overlay }),
-  toasts: [],
-  pushToast: (t) => set((s) => ({ toasts: [...s.toasts, { ...t, id: nextId++ }] })),
-  dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-}));
+function set(next: Partial<State>) {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+}
+
+export const actions = {
+  pushToast: (t: Omit<Toast, "id">) => set({ toasts: [...state.toasts, { ...t, id: nextId++ }] }),
+  dismissToast: (id: number) => set({ toasts: state.toasts.filter((t) => t.id !== id) }),
+};
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+export function useUi<T>(select: (s: State & typeof actions) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => select({ ...state, ...actions }),
+    () => select({ ...state, ...actions }),
+  );
+}

@@ -1,84 +1,97 @@
 # CONTENT_TODO.md
 
-Everything Siddhanth still needs to supply or confirm. Each item has the placeholder token used in `/content`. Per `DECISIONS.md` D-001, a placeholder is never rendered: the field, card or section it belongs to stays hidden until the real value replaces it.
+Everything Siddhanth still needs to supply or confirm. Each item has the placeholder token used in `/content`. Per `DECISIONS.md` D-001, a placeholder is never rendered: the field, card or section it belongs to stays hidden until the real value replaces it. An e2e test fails the build if a token ever reaches a page.
 
-**Legend:** 🔴 blocking for a section (it stays hidden without it) · 🟡 important (a visible gap) · ⚪ nice to have · ✅ resolved
+**Legend:** 🔴 blocking for a section (it stays hidden without it) · 🟡 important (a visible gap) · ⚪ nice to have · ✅ resolved · ✍️ drafted copy on the site, awaiting approval
 
 ---
 
+## 0. ✍️ Drafts now live on the site: approve or edit (Checkpoint 2)
+
+These are shown because a section would be empty without them. They are built only from the brief and resume, but they are my wording, not yours.
+
+- [ ] ✍️ `[ABOUT_STATEMENT]`: Character Sheet statement (brief §10.02 direction). `content/attunements.ts → aboutStatement`
+- [ ] ✍️ `[ATTUNEMENT_PASSIVES]`: the one-liners for Direction, Form, Record, Transmission and Play (Structure's is the brief's). `content/attunements.ts`
+- [ ] ✍️ `[TEACHING_APPROACH]`: "Intuition before syntax · Build it live · Leave something reusable", with one-line bodies. `content/teaching.ts`
+- [ ] ✍️ `[GAME_LINE_*]`: the five Off-Duty insights and their mechanic labels (brief §10.10 drafts, lightly edited). `content/games.ts`
+- [ ] ✍️ `[SERVICES_CONFIRM]`: the three service descriptions and "includes" lists, and the four process-step descriptions. `content/commissions.ts`
+- [ ] ✍️ `[BUDGET_RANGES]`: form budget options (₹ ranges) and timelines. These are my guesses; set your real brackets or currency. `content/commissions.ts`
+- [ ] ✍️ `[MISSION_OBJECTIVES]`: each mission's one-line objective and the resume bullets as condensed into three "objectives completed". `content/missions.ts`
+- [ ] ✍️ `[PITCH]`: Recruiter Mode one-line pitch. `content/profile.ts → pitch`
+- [x] ✅ Headline: "I close the gap between what should exist and what does." (Checkpoint 1)
+- [x] ✅ Manifesto: approved as drafted (Checkpoint 1)
+- [x] ✅ Display font: Unbounded (Checkpoint 1)
+
 ## 1. Links & profiles (brief §19 Q1)
 
-- [x] ✅ GitHub: `https://github.com/siddhanth-sethi` (confirmed by Siddhanth)
-- [x] ✅ LinkedIn: `https://www.linkedin.com/in/siddhanthsethi1105/` (confirmed by Siddhanth)
-- [x] ✅ LeetCode: `https://leetcode.com/u/sid_1105/` (from resume hyperlink)
-- [x] ✅ Codeforces: **removed from the site entirely** (Siddhanth, 2026-09-28; see DECISIONS D-012)
-- [ ] ⚪ `[X_URL]`: X / Twitter profile, if any (omitted from the link row if none)
+- [x] ✅ GitHub: `https://github.com/siddhanth-sethi` (confirmed)
+- [x] ✅ LinkedIn: `https://www.linkedin.com/in/siddhanthsethi1105/` (confirmed)
+- [x] ✅ LeetCode: `https://leetcode.com/u/sid_1105/` (from resume hyperlink; the live API confirms the handle)
+- [x] ✅ Codeforces: **removed from the site entirely** (DECISIONS D-012)
+- [ ] ⚪ `[X_URL]`: X / Twitter profile, if any (omitted from the link row until supplied)
 - [ ] ⚪ `[BLOG_PLATFORM_URL]`: Medium / Hashnode / dev.to profile, if any
 
 ## 2. Flagship projects (Q2)
 
 **LogStream**
 
-- [ ] 🟡 `[LOGSTREAM_REPO]`: GitHub repo URL
+- [ ] 🟡 `[LOGSTREAM_REPO]`: GitHub repo URL. It is not among your public repos; if it's private, say whether to link it at all. (The GitHub button is hidden until then.)
 - [ ] ⚪ `[LOGSTREAM_LIVE]`: live demo URL (hidden if none)
-- [ ] 🟡 `[LOGSTREAM_METRIC_THROUGHPUT]`: measured ingest throughput (logs/s) and test setup
-- [ ] 🟡 `[LOGSTREAM_METRIC_LATENCY]`: measured end-to-end latency (ingest → dashboard), p50/p95
-- [ ] 🟡 `[LOGSTREAM_METRIC_3]`: one more real number (e.g. batch size, DLQ recovery, test count)
-- [ ] ⚪ `[LOGSTREAM_MEDIA]`: screenshots or a screen recording of the real dashboard
-- [ ] ⚪ `[LOGSTREAM_YEAR]`: year built, and status (SHIPPED / IN PROGRESS)
+- [ ] 🟡 `[LOGSTREAM_METRIC_THROUGHPUT]`, `[LOGSTREAM_METRIC_LATENCY]`, `[LOGSTREAM_METRIC_3]`: real measurements (the metrics row is hidden until at least one exists)
+- [ ] ⚪ `[LOGSTREAM_YEAR]` / `[PROJECTS_YEAR]`: year built. Also confirm the status "Shipped".
+- [ ] 🟡 `[LOGSTREAM_PUBSUB]`: who publishes to Redis Pub/Sub, the API or the worker? The diagram currently draws it from the API.
+- [ ] ⚪ `[LOGSTREAM_MEDIA]`: screenshots or a recording of the real dashboard
+- [ ] ⚪ `[LOGSTREAM_PROBLEM]`, `[LOGSTREAM_RESULTS]`, `[LOGSTREAM_NEXT]`: case-study sections (hidden until written)
 
-**GraphSTL**
+**GraphSTL** (read directly from the public repo)
 
-- [ ] 🟡 `[GRAPHSTL_REPO]`: GitHub repo URL
-- [ ] 🟡 `[GRAPHSTL_TS_PART]`: what the TypeScript part is (visualizer? bindings? docs site?)
-- [ ] 🟡 `[GRAPHSTL_API]`: real public API (namespace, `Graph` template params, function signatures) so the simulation's code panel matches the repo exactly. A repo link is enough; I'll read it.
-- [ ] 🟡 `[GRAPHSTL_ALGOS_FULL]`: the other 5 of the 12 algorithms (7 are named on the resume)
-- [ ] ⚪ `[GRAPHSTL_LIVE]`: docs / demo URL, if any
-- [ ] ⚪ `[GRAPHSTL_YEAR]`: year, and status
+- [x] ✅ Repo: `https://github.com/siddhanth-sethi/GraphSTL` (public, created March 2026)
+- [x] ✅ API: `custom_stl::graph<T, Weight = int, bool IsDirected = false>`, algorithms as free functions such as `dijkstra(g, src, dest) → {cost, path}`
+- [x] ✅ The 12 algorithms: bfs, dfs, dijkstra, dijkstra_naive, bellman_ford, a_star, floyd_warshall, kruskal_mst, kahn_topo_sort, kosaraju_scc, tarjan_scc, cyclePresent
+- [x] ✅ Tests: 46 `run_test` cases in CI (resume says "45+"; the site says 46, per the repo)
+- [ ] 🟡 `[GRAPHSTL_TS_PART]`: the resume lists TypeScript, but the repo is C++ only. Is there a separate visualizer or site? Until answered, TypeScript is left out of GraphSTL's stack chips.
+- [ ] ⚪ `[GRAPHSTL_LIVE]`, `[GRAPHSTL_PROBLEM]`, `[GRAPHSTL_RESULTS]`, `[GRAPHSTL_NEXT]`
 
 **Case studies (`/work/[slug]`)**
 
-- [ ] ⚪ `[CASE_STUDY_DECISIONS]`: the real trade-offs (Redis List vs Streams, batch size vs latency, why ClickHouse, …) in your words, or bullet notes I can shape
+- [ ] ⚪ `[CASE_STUDY_DECISIONS]`: the real trade-offs (Redis list vs Streams, batch size vs latency, why ClickHouse, …) in your words, or bullet notes I can shape. The "Key decisions" block is hidden until then.
 
 ## 3. Darwix AI internship (Q3, Q14)
 
 - [ ] 🔴 `[DARWIX_DATES]`: start and end month/year
-- [ ] 🔴 `[DARWIX_SCOPE]`: what you owned (product areas, team)
-- [ ] 🔴 `[DARWIX_IMPACT_1]`, `[DARWIX_IMPACT_2]`, `[DARWIX_IMPACT_3]`: 2–3 impact bullets, with numbers where possible
-- [ ] 🟡 `[DARWIX_ON_RESUME]`: should the resume PDF be updated to include Darwix?
-      _Until the dates arrive, Darwix is hidden from the Journey Log and Recruiter Mode, and the DIRECTION attunement cites only E-Cell._
+- [ ] 🔴 `[DARWIX_IMPACT_1]`, `[DARWIX_IMPACT_2]`: 2–3 impact bullets, with numbers where possible
+- [ ] 🟡 `[DARWIX_ON_RESUME]`: should the resume be updated to include Darwix?
+      _Change since Phase 0: Darwix is now shown (role, org, "Conversational AI for the BFSI sector") because both the brief and the vision doc state it as fact. Only dates and impact stay hidden. See DECISIONS D-024._
 
 ## 4. Writing & research (Q4)
 
-- [ ] 🔴 `[ARTICLE_LIST]`: every article or paper: `[ARTICLE_TITLE]`, `[ARTICLE_URL]` or PDF, `[ARTICLE_DATE]`, `[ARTICLE_VENUE]`, `[ARTICLE_ABSTRACT]`, type (BLOG / RESEARCH / TUTORIAL)
+- [ ] 🔴 `[ARTICLE_LIST]`: every article or paper: title, link or PDF, date, venue, abstract, type (BLOG / RESEARCH / TUTORIAL)
 - [ ] ⚪ For papers: authors, DOI, BibTeX
-      _The Archive section, the RECORD attunement's evidence, Recruiter Mode's "Writing (top 3)" and `/rss.xml` stay hidden until there is at least one entry._
+      _Hidden until there's at least one entry: the Archive section and its nav item, the Record attunement's proof, Recruiter Mode's Writing block, `/writing/[slug]` pages and RSS items. `/rss.xml` serves a valid empty feed._
 
 ## 5. Side quests (Q5)
 
-- [ ] ⚪ `[SIDE_QUESTS]`: other projects (name, one line, stack, link). The grid is hidden if there are none.
+- [ ] ⚪ `[SIDE_QUESTS]`: other projects (name, one line, stack, link). Candidates in your public repos: **ConvoInsight** and **stock-market-analysis**. Want either shown?
 
 ## 6. Teaching (Q6)
 
-- [ ] 🟡 `[TEACHING_SESSIONS]`: sessions or workshops run as VP of CODE / DCC Design Lead (topic, date, audience)
-- [ ] ⚪ `[TEACHING_COUNT_SESSIONS]`, `[TEACHING_COUNT_STUDENTS]`: real counters (omitted if unknown)
+- [ ] 🟡 `[TEACHING_SESSIONS]`: sessions or workshops as VP of CODE / DCC Design Lead (topic, date, audience)
+- [ ] ⚪ `[TEACHING_INTRO]`: one line on what you do in these roles
+- [ ] ⚪ `[TEACHING_COUNT_SESSIONS]`, `[TEACHING_COUNT_STUDENTS]`: real counters (hidden until supplied)
 - [ ] ⚪ `[TEACHING_MATERIALS]`: slides / recordings links
-- [ ] ⚪ `[TEACHING_APPROACH]`: approve or edit "01 Intuition before syntax · 02 Build it live · 03 Leave something reusable"
-      _Training Grounds shows only verified roles until sessions are supplied._
 
 ## 7. Freelance / Commissions (Q7)
 
-- [ ] 🟡 `[SERVICES_CONFIRM]`: confirm the service list (Websites & web apps · UI/UX design · Automation · Product consulting?)
-- [ ] 🟡 `[COMMISSION_SLOTS]`: current slots/availability line (e.g. "2 this quarter"), or leave it out
-- [ ] ⚪ `[PRICE_WEBSITES]`, `[PRICE_UIUX]`, `[PRICE_AUTOMATION]`, `[PRICE_CONSULTING]`: "starting at" prices, or confirm prices stay hidden
-- [ ] ⚪ `[SERVICE_TIMELINES]`: typical timelines per service
+- [ ] 🟡 `[COMMISSION_SLOTS]`: availability line (e.g. "2 this quarter"), or leave it out
+- [ ] ⚪ `[PRICE_WEBSITES]`, `[PRICE_UIUX]`, `[PRICE_AUTOMATION]`: "starting at" prices, or confirm prices stay hidden
+- [ ] ⚪ `[SERVICE_TIMELINE_WEB]`, `[SERVICE_TIMELINE_UIUX]`, `[SERVICE_TIMELINE_AUTOMATION]`
+- [ ] ⚪ Product consulting as a fourth service (brief marks it optional)?
 - [ ] ⚪ `[CAL_COM_URL]`: Cal.com booking link, if wanted
-- [ ] ⚪ `[TESTIMONIALS]`: real testimonials only (name, role, quote, permission). The section is hidden if there are none.
-- [ ] ⚪ `[PAST_CLIENTS]`: real past clients, if any
+- [ ] ⚪ `[TESTIMONIALS]`: real testimonials only (name, role, quote, permission). Hidden if none.
 
 ## 8. Competitive programming (Q8)
 
-- [ ] 🟡 `[PROBLEMS_200_PLATFORM]`: which platform the "200+ problems" figure is from. The resume sentence ends "…solved 200+ algorithmic problems on ." with the platform missing. (The live LeetCode API will show the real current count either way.)
+- [x] ✅ "200+ problems": the live LeetCode API returns **305 solved** (74 / 177 / 54) and rating **1961** (top 3.25%, 15 rated contests). The site shows the live figures.
 - [ ] ⚪ `[EXTRA_PLATFORMS]`: add GeeksforGeeks / CodeChef / others?
 
 ## 9. Location (Q9)
@@ -87,24 +100,23 @@ Everything Siddhanth still needs to supply or confirm. Each item has the placeho
 
 ## 10. Photo (Q10)
 
-- [ ] ⚪ `[PHOTO_DECISION]`: include a photo (it gets a dithered treatment) or stay photo-free. **Default in use:** photo-free.
+- [ ] ⚪ `[PHOTO_DECISION]`: include a photo (dithered treatment) or stay photo-free. **Default in use:** photo-free.
 
 ## 11. Accounts & infra (Q11, Q15)
 
-- [x] ✅ Domain: `siddhanthsethi.com` (Vercel account, connected to GitHub)
-- [x] ✅ Vercel account exists and is connected to GitHub.
-- [ ] 🟡 `[GIT_REMOTE]`: GitHub repo name to push this project to. Once it is pushed and imported in Vercel, previews deploy on every push. **The Phase 0 hello-world deploy waits on this.**
-- [ ] 🟡 `[RESEND_API_KEY]`: for the commission form (and a verified sending domain)
-- [ ] 🟡 `[GITHUB_TOKEN]`: fine-grained token, read-only, for the contributions heatmap
-- [ ] ⚪ `[SOURCE_PUBLIC]`: will the site's source be public? (controls the "View source ↗" footer link)
+- [x] ✅ Domain: `siddhanthsethi.com`
+- [x] ✅ Repo: `github.com/siddhanth-sethi/waypoint-portfolio` (private), Vercel connected
+- [ ] 🟡 Vercel env vars: set `NEXT_PUBLIC_SITE_URL=https://siddhanthsethi.com` (see `.env.example`)
+- [ ] 🟡 `[RESEND_API_KEY]` + a verified sending domain (`CONTACT_FROM_EMAIL`). Until set, the form says it isn't connected and points to email.
+- [ ] ⚪ `[GITHUB_TOKEN]`: not needed for the current public data. Only add it (as `STATS_GITHUB_TOKEN` in repo secrets) if you want private contributions counted; see §17.
+- [ ] ⚪ `[SOURCE_PUBLIC]`: the repo is private, so the "View source ↗" footer link is hidden
 
 ## 12. Sound (Q12)
 
-- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** sound feature hidden until audio exists.
+- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** no sound toggle until audio exists.
 
-## 13. Off-Duty game insights (Q13)
+## 13. Off-Duty (Q13)
 
-- [ ] 🟡 `[GAME_LINE_HORIZON]`, `[GAME_LINE_GENSHIN]`, `[GAME_LINE_APEX]`, `[GAME_LINE_TLOU]`, `[GAME_LINE_FORTNITE]`: your one-line takeaway for each, or approve the brief's drafts (§10.10)
 - [ ] ⚪ `[CURRENTLY_PLAYING]`: optional chip
 
 ## 14. Dates & tenures (Q14)
@@ -114,22 +126,18 @@ Everything Siddhanth still needs to supply or confirm. Each item has the placeho
 - [ ] 🟡 `[DCC_TENURE]`: Design Team Lead, DCC (NIT Agartala)
 - [ ] 🟡 `[ECELL_TENURE]`: Core Team, E-Cell (NIT Agartala)
 - [ ] ⚪ `[CERT_DATES]`: dates for the three certifications
-      _Journey Log nodes without dates are ordered by the brief's proposed sequence and show no date label._
+      _Undated Journey Log nodes keep the brief's order and show no date._
 
-## 15. Copy approvals (from the brief)
+## 15. Assets & proofs
 
-- [ ] 🟡 `[HERO_HEADLINE]`: pick one of the three headline options in brief §10.01, or edit (**Checkpoint 1**: switch between them live with the 1/2/3 buttons on `/lab/hero`)
-- [ ] 🟡 `[DISPLAY_FONT]`: Unbounded / Syne ExtraBold / Space Grotesk Bold (**Checkpoint 1**: switch live on `/lab`; the choice carries over to `/lab/hero`)
-- [ ] 🟡 `[ABOUT_STATEMENT]`: approve or refine the §10.02 opening statement
-- [ ] ⚪ `[ATTUNEMENT_PASSIVES]`: approve the six one-line passives
-- [ ] 🟡 `[MANIFESTO_4_LINES]`: the hero's top-right mono manifesto. **Draft in `content/hero.ts`** (built only from headline option 1): "Scope it like a PM. / Design it like a designer. / Ship it like an engineer. / Then write the manual." Approve or rewrite.
+- [ ] 🟡 `[RESUME_PUBLIC_PDF]`: a resume PDF **without the phone number**. Until then, "Download PDF" is hidden, and Recruiter Mode's resume button opens `/resume` (print-to-PDF ready).
+- [ ] ⚪ Confirm the proof links (taken from the resume's hyperlinks, matched by position). The three certificates are now linked on the site:
+  - Techugo proof (not linked yet): `https://drive.google.com/file/d/1ZXrMxWHU30r0pN6GFc5akfxhYSkWcuJR/view`
+  - Cisco, Data Analytics Essentials: `…1FmSO6kKFkt1RUt018fulLtYQsHKR6Ofv…`
+  - JPMorgan Chase, Software Engineering Virtual Experience: `…1N7FjSyJYpGzh30IKRogeFL202-ck7kGV…`
+  - Microsoft Azure Cloud Career Boost Challenge: `…11IwQh9sSWQrdHO2se2QvOhpCZApR5v5k…`
+- [ ] ⚪ Certificate name: the PDF says "Data Analytics Essential", the brief says "Essential**s**". The site uses "Essentials". Confirm.
 
-## 16. Assets & proofs
+## 16. Honest-data notes (no action required, but worth knowing)
 
-- [ ] 🟡 `[RESUME_PUBLIC_PDF]`: a resume PDF **without the phone number** for `/resume.pdf` (see DECISIONS D-006)
-- [ ] ⚪ Confirm these proof links, taken from the resume's hyperlinks and matched by position on the page:
-  - Techugo proof: `https://drive.google.com/file/d/1ZXrMxWHU30r0pN6GFc5akfxhYSkWcuJR/view`
-  - Cisco, Data Analytics Essentials: `https://drive.google.com/file/d/1FmSO6kKFkt1RUt018fulLtYQsHKR6Ofv/view`
-  - JPMorgan Chase, Software Engineering Virtual Experience: `https://drive.google.com/file/d/1N7FjSyJYpGzh30IKRogeFL202-ck7kGV/view`
-  - Microsoft Azure Cloud Career Boost Challenge: `https://drive.google.com/file/d/11IwQh9sSWQrdHO2se2QvOhpCZApR5v5k/view`
-- [ ] ⚪ Resume says "Data Analytics Essential**s**"? The PDF says "Essential"; the brief says "Essentials". Confirm the exact certificate name.
+- GitHub shows **23 public contributions in the last year** and 0 stars across 8 public repos. The card shows exactly that, and omits stars while the count is zero. If most of your work is in private repos (LogStream, this site), turn on **Settings → Public profile → "Include private contributions"** on GitHub; the count updates on the next sync.

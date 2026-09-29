@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk, Syne, Unbounded } from "next/font/google";
-import { Providers } from "@/components/providers/Providers";
+import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import { ToastMount } from "@/components/hud/ToastMount";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
@@ -12,16 +12,8 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-// Display candidates for Checkpoint 1 (DECISIONS D-015). Only the provisional pick is preloaded;
-// after Siddhanth chooses, the other two are deleted.
+// Display: Unbounded, chosen at Checkpoint 1. The only preloaded face (brief §6.3).
 const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], display: "swap" });
-const syne = Syne({ variable: "--font-syne", subsets: ["latin"], display: "swap", preload: false });
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://siddhanthsethi.com"),
@@ -31,16 +23,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const fonts = [geistSans, geistMono, unbounded, syne, spaceGrotesk]
-    .map((f) => f.variable)
-    .join(" ");
+  const fonts = [geistSans, geistMono, unbounded].map((f) => f.variable).join(" ");
   return (
-    <html lang="en" className={`${fonts} antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="night" className={`${fonts} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before first paint, so Day never flashes Night. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh">
-        <Providers>
-          {children}
-          <ToastMount />
-        </Providers>
+        {children}
+        <ToastMount />
       </body>
     </html>
   );

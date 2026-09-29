@@ -11,9 +11,10 @@ import { StatusChip } from "@/components/hud/StatusChip";
 import { WordFill } from "@/components/hud/WordFill";
 import { AchievementSigil, RankEmblem, attunementSigils } from "@/components/hud/Sigils";
 import { HollowDemo, OdometerDemo, ScrambleDemo, ToastDemo } from "@/components/lab/Demos";
-import { LabControls } from "@/components/lab/LabControls";
+import { ThemeToggle } from "@/components/frame/ThemeToggle";
 import { hero } from "@/content/hero";
-import { waypoints } from "@/content/waypoints";
+import { profile } from "@/content/profile";
+import { waypoints } from "@/lib/content";
 import { contrast } from "@/lib/contrast";
 import { dur, ease, spring, stagger } from "@/lib/motion";
 import { readTokens, themeSelectors } from "@/lib/tokens.server";
@@ -30,19 +31,6 @@ const COLOR_TOKENS = [
 ] as const;
 
 const TEXT_PAIRS = ["text", "text-muted", "accent", "accent-2", "accent-3", "gold-pale"] as const;
-
-// `fit` = 10000 / (width of "SIDDHANTH" at 100px), so the name fills its container exactly (D-014).
-const DISPLAY_FONTS = [
-  { name: "Unbounded", family: "var(--font-unbounded)", weight: 800, track: "-0.01em", fit: 12.8 },
-  { name: "Syne ExtraBold", family: "var(--font-syne)", weight: 800, track: "-0.035em", fit: 9.9 },
-  {
-    name: "Space Grotesk Bold",
-    family: "var(--font-space-grotesk)",
-    weight: 700,
-    track: "-0.045em",
-    fit: 19.6,
-  },
-] as const;
 
 function Block({
   n,
@@ -126,16 +114,15 @@ export default function LabPage() {
   const ranked = waypoints.find((w) => w.id === "ranked")!;
 
   return (
-    <Frame active="missions" hint="Lab · design system v1">
+    <Frame hint="Lab · design system v1">
       <header className="pb-10">
         <p className="type-label text-text-muted">{"// Waypoint lab · Phase 1 · Checkpoint 1"}</p>
         <h1 className="type-display-l mt-6">Design system</h1>
         <p className="text-text-muted mt-6 max-w-xl">
-          Every token and primitive in one place. Switch the theme and the display candidate below;
-          the whole page follows.
+          Every token and primitive in one place. Switch the theme below; the whole page follows.
         </p>
         <div className="mt-8">
-          <LabControls />
+          <ThemeToggle />
         </div>
       </header>
 
@@ -153,42 +140,17 @@ export default function LabPage() {
           <p className="type-label text-text-muted">--aurora · mint → ice → violet</p>
         </div>
       </Block>
-
       <Block
         n={2}
-        title="Display candidates"
-        note="Pick one at Checkpoint 1. Each is fitted to the same width, so compare height, rhythm and character."
+        title="Display · Unbounded"
+        note="Chosen at Checkpoint 1. Tracking −0.01em (D-014)."
       >
-        <div className="grid gap-10">
-          {DISPLAY_FONTS.map((f) => (
-            <figure key={f.name} className="border-line @container border-b pb-10">
-              <p
-                className="leading-[0.9] uppercase"
-                style={{
-                  fontFamily: f.family,
-                  fontWeight: f.weight,
-                  letterSpacing: f.track,
-                  fontSize: `min(8rem, ${f.fit}cqi)`,
-                }}
-              >
-                Siddhanth
-                <br />
-                Sethi
-              </p>
-              <p
-                className="mt-5 uppercase"
-                style={{
-                  fontFamily: f.family,
-                  fontWeight: f.weight,
-                  letterSpacing: f.track,
-                  fontSize: `min(3rem, ${f.fit * 0.45}cqi)`,
-                }}
-              >
-                Ranked 1950+
-              </p>
-              <figcaption className="type-label text-text-muted mt-4">{f.name}</figcaption>
-            </figure>
-          ))}
+        <div className="@container">
+          <p className="type-display-xl">
+            Siddhanth
+            <br />
+            Sethi
+          </p>
         </div>
       </Block>
 
@@ -198,8 +160,7 @@ export default function LabPage() {
         note="Fluid clamp(); display sizes never exceed the frame on narrow screens."
       >
         <div className="@container space-y-8">
-          <p className="type-display-xl">Siddhanth</p>
-          <p className="type-display-l">Missions</p>
+          <p className="type-display-l">Commissions</p>
           <p className="type-h2">Constellation Pathfinder</p>
           <p className="type-h3">Mission briefing · LogStream</p>
           <p className="max-w-2xl">
@@ -358,7 +319,7 @@ export default function LabPage() {
             <RankEmblem className="size-12" />
             <span className="type-label text-text-muted">Rank tier · Knight</span>
           </div>
-          <StatusChip text={hero.status} />
+          <StatusChip text={profile.availability.headline} />
         </div>
       </Block>
     </Frame>
