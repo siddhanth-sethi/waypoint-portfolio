@@ -21,7 +21,7 @@ export function Contact({ waypoint }: { waypoint: Waypoint }) {
   const marquee = [...contact.marquee, ...contact.marquee];
 
   return (
-    <Section waypoint={waypoint} heading={contact.heading}>
+    <Section waypoint={waypoint} heading={contact.heading} atmosphere="vista">
       <p className="font-display text-[clamp(1.1rem,6cqi,4rem)] leading-none font-extrabold break-all lowercase">
         <a href={`mailto:${profile.email}`} className="hover:text-accent transition-colors">
           {profile.email}
@@ -71,6 +71,12 @@ export function Contact({ waypoint }: { waypoint: Waypoint }) {
           </div>
         ))}
       </dl>
+
+      <p
+        data-session={contact.session}
+        hidden
+        className="type-label text-accent mt-16 text-center"
+      />
 
       <p className="type-label text-text-muted mt-20 flex flex-wrap justify-center gap-x-5 gap-y-1">
         <span>© 2026 {profile.name}</span>

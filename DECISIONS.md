@@ -169,3 +169,42 @@ The repo shows namespace `custom_stl`, `graph<T, Weight = int, bool IsDirected =
 - The HUD hint is empty unless a real hint exists; the hero keeps its own "Scroll down to explore."
 - A scroll-spy (one IntersectionObserver per consumer) drives the active nav item and the `003 / 010` index.
 - Sub-pages use `nav={false}`. Recruiter Mode swaps the top-right button to "Explore full experience" and drops the rail and grain.
+
+---
+
+## Phase 3 — motion layer
+
+### D-033 · The whole motion layer is one lazy chunk
+
+`ExperienceMount` (tiny, in the initial bundle) loads `components/experience/Experience` on idle (`requestIdleCallback`, 2.5s timeout), immediately during the boot sequence, or the moment a control asks for it. That chunk holds Lenis, GSAP + ScrollTrigger, Motion, the overlays, the cursor and achievements. Choreography is set up from DOM markers that server components render (`data-wordfill`, `data-route`, `data-node`, `data-process-dot`, `data-wipe`, `data-fan`, `data-stagger`, `data-odometer`), so the static page is complete without it. WordFill, Odometer and MissionIndex became server components as a result (MissionIndex is radio inputs + `:has()`, so it selects without JS; the motion layer adds hover-to-select and the title scramble). `lib/bus.ts` keeps a top-bar click, and the very first key press, until the chunk has loaded, so an early "M" or "⌘K" is never lost.
+Measured: `/` 179.1 KB gz, `/?mode=recruiter` 177.4 KB. **Headroom is 0.9 KB.** Anything added to the initial bundle in Phase 4+ must be lazy or pay for itself.
+
+### D-034 · One pre-paint script for theme, motion, HUD opacity and the intro
+
+`lib/prepaint.ts` replaces the theme-only script. It applies `theme` (night / day / realtime → IST 06–18 is Day), `waypoint:motion` (→ `html[data-motion]`) and `waypoint:hud` (→ `--hud-alpha`) before first paint. On the home page only, it sets `html[data-intro]`: `play` runs the CSS intro at once (frame strokes in over 600ms, then the hero parts rise with a 70ms stagger); `pending` holds it behind the boot. Without JS nothing is hidden. A 6s failsafe releases both. The Settings "Reduced" choice behaves exactly like the OS preference (CSS and `prefersReducedMotion()`).
+Known risk for Phase 6: the hero H1 fades in, which may delay LCP on the full experience by ~0.5s. Recruiter Mode (the Lighthouse ≥95 target) has no intro.
+
+### D-035 · The boot sequence is one inline script, driven by real events
+
+First home visit per session, never in Recruiter Mode or with reduced motion. Each line resolves on a real event: `document.fonts.ready`, window `load`, the Ranked section's actual LIVE / CACHED result (`[data-stats]`), and the motion layer reporting ready. A line that hasn't resolved after 3.5s shows `late` (violet), never a fake `ok`. Any key or click skips. It costs no bundle bytes.
+
+### D-036 · Background wipe is limited to two biome changes
+
+Without the world, the §7.4E wipe is a soft atmosphere layer (`.atmos-night` on Ranked, `.atmos-vista` on Contact) that clips up from the bottom as the section arrives. Only two, to stay calm (Hard Rule 9); Phase 4 ties them to the real biomes. The Commissions process dot animates `x`, not `left` (transforms only, brief §7.3).
+
+### D-037 · Settings ships without Graphics and Sound rows for now
+
+Settings has three chamfered tabs: **Display** (Theme: Night / Day / Real time, HUD opacity 40–100%, Recruiter Mode), **Motion** (Full / Reduced, defaulting to the OS), **Progress** (explored count, achievements, reset with a confirm step in violet). Graphics tiers and Sound would be dead controls until the world (Phase 4) and audio (Phase 5) exist, the same reasoning as D-032, so each row arrives with its feature. HUD opacity dims only the peripheral chrome (rail, bottom HUD), never content. Overlays use near-opaque glass (`.overlay-glass`, 92%): they hold reading content, so the page behind must not compete (brief §5.2).
+
+### D-038 · Boot overlay lives outside React's tree
+
+The first version rendered the boot markup in JSX and let the inline script mutate and remove it. That is a hydration mismatch (React #418), and React's recovery re-renders from `<html>` down, which silently reset `data-theme` to Night for Day visitors. The script now builds the overlay itself and appends it as `<body>`'s last child after `DOMContentLoaded`, where React 19 hydration ignores it. `tests/e2e/experience.spec.ts` fails on any page error during hydration.
+
+### D-039 · Keyboard map, command palette and cursor details
+
+- Keys: `M` map, `⌘K` / `Ctrl K` palette, `Esc` settings or close, `R` jump to Loadout, Konami → _Old School_. Keys are ignored while typing in a field. `F` (Scan) and `P` (Photo) arrive with those features in Phase 5. Every key has a visible button; the palette's search button is desktop-only, since touch devices have no ⌘K.
+- The palette reaches every waypoint, mission case study, article (none yet) and action (theme, map, settings, resume page, commission form, copy email, Recruiter Mode). Ranking is `lib/search.ts` (unit-tested).
+- On phones the Map is the main navigation, so below 768px it renders as a vertical trail of 56px rows instead of a pannable contour map.
+- The cursor (fine pointers, no reduced motion) hides itself over readable text and inputs so the native I-beam handles selection; the ring becomes `[ ]` brackets over anything interactive and leans toward primary buttons within 40px.
+- The first-visit controls toast shows once, on fine pointers only.
+- Achievements available now: First Steps, Cartographer, Completionist, Old School. The rest stay hidden until their mechanic exists. The Contact credits show `You explored n/N waypoints in mm:ss` once the visitor reaches the end.

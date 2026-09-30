@@ -48,7 +48,17 @@ export function Ranked({ waypoint, leetcode, github }: Props) {
   const syncedAt = leetcode.syncedAt < github.syncedAt ? leetcode.syncedAt : github.syncedAt;
 
   return (
-    <Section waypoint={waypoint} aside={<SyncAge live={live} syncedAt={syncedAt} />}>
+    <Section
+      waypoint={waypoint}
+      atmosphere="night"
+      aside={
+        <>
+          {/* Read by the boot sequence's "syncing ranked data" line: a real result, never a timer. */}
+          <span hidden data-stats={live ? "live" : "cached"} />
+          <SyncAge live={live} syncedAt={syncedAt} />
+        </>
+      }
+    >
       <div className="grid gap-4 lg:grid-cols-12">
         <ChamferCard className="p-6 lg:col-span-7 lg:p-8" cut={16}>
           <CardHead title="LeetCode" href={profile.links.leetcode}>

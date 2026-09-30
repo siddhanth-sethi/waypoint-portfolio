@@ -1,6 +1,7 @@
 // store — global UI state (brief §12) as a tiny external store (no dependency, D-026).
-// Phase 2 holds toasts; overlays, scan, photo and achievements join it in later phases.
+// Toasts and the open overlay live here; progress (visited, achievements) is in lib/progress.ts.
 import { useSyncExternalStore } from "react";
+import type { Overlay } from "./bus";
 
 export type Toast = {
   id: number;
@@ -10,9 +11,9 @@ export type Toast = {
   kind: "achievement" | "info";
 };
 
-type State = { toasts: Toast[] };
+type State = { toasts: Toast[]; overlay: Overlay | null };
 
-let state: State = { toasts: [] };
+let state: State = { toasts: [], overlay: null };
 const listeners = new Set<() => void>();
 let nextId = 1;
 
@@ -24,6 +25,7 @@ function set(next: Partial<State>) {
 export const actions = {
   pushToast: (t: Omit<Toast, "id">) => set({ toasts: [...state.toasts, { ...t, id: nextId++ }] }),
   dismissToast: (id: number) => set({ toasts: state.toasts.filter((t) => t.id !== id) }),
+  setOverlay: (overlay: Overlay | null) => set({ overlay }),
 };
 
 const subscribe = (l: () => void) => {

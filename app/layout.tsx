@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import { ToastMount } from "@/components/hud/ToastMount";
-import { themeScript } from "@/lib/theme";
+import { prepaintScript } from "@/lib/prepaint";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
@@ -27,8 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-theme="night" className={`${fonts} antialiased`} suppressHydrationWarning>
       <head>
-        {/* Applies the saved theme before first paint, so Day never flashes Night. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Applies saved theme, motion and HUD preferences before first paint; arms the intro (D-034). */}
+        <script dangerouslySetInnerHTML={{ __html: prepaintScript }} />
       </head>
       <body className="min-h-dvh">
         {children}

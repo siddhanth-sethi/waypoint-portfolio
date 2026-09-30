@@ -13,15 +13,28 @@ type Props = {
   intro?: ReactNode;
   aside?: ReactNode;
   className?: string;
+  /** A biome change: a soft atmosphere layer that wipes up from the bottom as it arrives (brief §7.4E). */
+  atmosphere?: "night" | "vista";
 };
 
-export function Section({ waypoint, children, heading, intro, aside, className = "" }: Props) {
+export function Section({
+  waypoint,
+  children,
+  heading,
+  intro,
+  aside,
+  className = "",
+  atmosphere,
+}: Props) {
   return (
     <section
       id={waypoint.id}
       aria-labelledby={`${waypoint.id}-title`}
-      className={`border-line @container relative scroll-mt-24 border-t py-20 lg:py-32 ${className}`}
+      className={`border-line @container relative scroll-mt-24 border-t py-20 lg:py-32 ${atmosphere ? "isolate" : ""} ${className}`}
     >
+      {atmosphere && (
+        <div aria-hidden="true" data-wipe="" className={`atmos atmos-${atmosphere}`} />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-6">
         <SectionLabel waypoint={waypoint} />
         {aside}

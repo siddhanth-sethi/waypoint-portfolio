@@ -12,6 +12,7 @@ export function Journey({ waypoint }: { waypoint: Waypoint }) {
       <ol className="relative ml-2 lg:ml-0">
         <span
           aria-hidden="true"
+          data-route=""
           className="bg-line-strong absolute top-2 bottom-2 left-0 w-px lg:left-[11rem]"
         />
         {journey.map((n) => (
@@ -21,6 +22,7 @@ export function Journey({ waypoint }: { waypoint: Waypoint }) {
           >
             <span
               aria-hidden="true"
+              data-node=""
               className={`absolute top-1.5 -left-[4px] size-[9px] rotate-45 lg:left-[calc(11rem-4px)] ${
                 n.kind === "main" ? "bg-accent" : "border-text-muted bg-bg border"
               }`}
@@ -72,6 +74,7 @@ export function Journey({ waypoint }: { waypoint: Waypoint }) {
         <li className="relative grid gap-3 pl-8 lg:grid-cols-[11rem_1fr] lg:gap-10 lg:pl-0">
           <span
             aria-hidden="true"
+            data-node=""
             className="border-text-muted bg-bg absolute top-1.5 -left-[4px] size-[9px] rotate-45 border lg:left-[calc(11rem-4px)]"
           />
           <p className="type-label text-text-muted lg:pr-8 lg:text-right">Certifications</p>

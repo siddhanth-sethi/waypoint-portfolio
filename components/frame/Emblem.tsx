@@ -1,7 +1,11 @@
 // Emblem — the WAYPOINT sigil: an original survey-marker (diamond, ticks, core). Sits at the rail's centre.
-export function Emblem({ className = "" }: { className?: string }) {
+export function Emblem({
+  className = "",
+  ...rest
+}: { className?: string } & React.SVGProps<SVGSVGElement>) {
   return (
     <svg
+      {...rest}
       viewBox="0 0 40 40"
       className={className}
       fill="none"

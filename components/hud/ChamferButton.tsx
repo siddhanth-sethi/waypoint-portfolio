@@ -89,6 +89,8 @@ export function ChamferButton(props: AsLink | AsButton) {
     </>
   );
 
+  // Primary buttons pull the custom cursor within 40px (brief §9.8).
+  const magnet = variant === "primary" ? { "data-magnet": "" } : {};
   const cls = `chamfer group inline-flex items-center justify-center select-none ${sizing} ${t.wrap} ${className}`;
   const onEnter = () => setHovers((h) => h + 1);
 
@@ -96,6 +98,7 @@ export function ChamferButton(props: AsLink | AsButton) {
     const external = props.external ?? /^https?:|^mailto:/.test(props.href);
     return external ? (
       <a
+        {...magnet}
         href={props.href}
         className={cls}
         onMouseEnter={onEnter}
@@ -105,13 +108,14 @@ export function ChamferButton(props: AsLink | AsButton) {
         {inner}
       </a>
     ) : (
-      <Link href={props.href} className={cls} onMouseEnter={onEnter}>
+      <Link {...magnet} href={props.href} className={cls} onMouseEnter={onEnter}>
         {inner}
       </Link>
     );
   }
   return (
     <button
+      {...magnet}
       type={(props as AsButton).type ?? "button"}
       onClick={(props as AsButton).onClick}
       className={`${cls} cursor-pointer`}

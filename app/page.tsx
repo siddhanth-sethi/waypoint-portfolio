@@ -1,4 +1,5 @@
 // Home — every waypoint in order (brief §10). Server-rendered; live stats revalidate hourly (ISR).
+import { BootSequence } from "@/components/experience/BootSequence";
 import { Frame } from "@/components/frame/Frame";
 import { StaticVista } from "@/components/hero/StaticVista";
 import { About } from "@/components/sections/About";
@@ -45,6 +46,7 @@ export default async function Home() {
       {loadout && <Loadout waypoint={loadout} leetcode={leetcode.data} />}
       {offDuty && <OffDuty waypoint={offDuty} />}
       {contact && <Contact waypoint={contact} />}
+      <BootSequence />
     </Frame>
   );
 }

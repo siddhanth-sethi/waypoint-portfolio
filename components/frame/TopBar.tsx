@@ -3,7 +3,8 @@
 
 import Link from "next/link";
 import { ChamferButton } from "@/components/hud/ChamferButton";
-import { IconPlay, IconSkip } from "@/components/hud/Icons";
+import { IconMap, IconPlay, IconSearch, IconSettings, IconSkip } from "@/components/hud/Icons";
+import { requestOverlay, type Overlay } from "@/lib/bus";
 import { ScrambleText } from "@/components/hud/ScrambleText";
 import { Monogram } from "./Emblem";
 import { useActiveSection } from "./useActiveSection";
@@ -61,6 +62,19 @@ export function TopBar({ nav, spy, initial, monogram, mode, labels }: Props) {
       )}
 
       <div className="ml-auto flex items-center gap-1 pr-2 lg:gap-2 lg:pr-3">
+        {mode === "full" && (
+          <>
+            <IconButton label="Waypoint map (M)" overlay="map">
+              <IconMap width={16} height={16} />
+            </IconButton>
+            <IconButton label="Search (⌘K)" overlay="palette" className="hidden lg:grid">
+              <IconSearch width={16} height={16} />
+            </IconButton>
+            <IconButton label="Settings (Esc)" overlay="settings">
+              <IconSettings width={16} height={16} />
+            </IconButton>
+          </>
+        )}
         {mode === "full" ? (
           <ChamferButton
             href="/?mode=recruiter"
@@ -80,5 +94,30 @@ export function TopBar({ nav, spy, initial, monogram, mode, labels }: Props) {
         )}
       </div>
     </header>
+  );
+}
+
+function IconButton({
+  label,
+  overlay,
+  className = "grid",
+  children,
+}: {
+  label: string;
+  overlay: Overlay;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => requestOverlay(overlay)}
+      aria-label={label}
+      title={label}
+      aria-haspopup="dialog"
+      className={`text-text-muted hover:text-text size-11 cursor-pointer place-items-center transition-colors ${className}`}
+    >
+      {children}
+    </button>
   );
 }

@@ -1,4 +1,4 @@
-// ThemeToggle — Night / Day. Day and Night are the world's time of day (brief §8.3); Real time arrives with Settings.
+// ThemeToggle — Night / Day. Day and Night are the world's time of day (brief §8.3); Real time lives in Settings.
 "use client";
 
 import { IconMoon, IconSun } from "@/components/hud/Icons";

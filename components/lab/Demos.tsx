@@ -30,14 +30,13 @@ export function ScrambleDemo({ items }: { items: readonly string[] }) {
 }
 
 export function OdometerDemo({ values }: { values: readonly { value: string; label: string }[] }) {
-  const [n, setN] = useState(0);
   return (
     <div className="flex flex-col items-start gap-6">
       <dl className="flex flex-wrap gap-10">
         {values.map((v) => (
           <div key={v.label}>
             <dd className="font-display text-5xl leading-none font-bold tracking-tight">
-              <Odometer key={n} value={v.value} />
+              <Odometer value={v.value} />
             </dd>
             <dt className="type-label text-text-muted mt-3">{v.label}</dt>
           </div>
@@ -47,7 +46,7 @@ export function OdometerDemo({ values }: { values: readonly { value: string; lab
         label="Replay"
         variant="secondary"
         size="sm"
-        onClick={() => setN((x) => x + 1)}
+        onClick={() => window.dispatchEvent(new Event("waypoint:odometer-replay"))}
       />
     </div>
   );

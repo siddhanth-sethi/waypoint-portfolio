@@ -24,7 +24,7 @@ export function Commissions({ waypoint }: { waypoint: Waypoint }) {
         </p>
       }
     >
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-3" data-stagger="">
         {services.map((s, i) => (
           <li key={s.id}>
             <ChamferCard className="flex h-full flex-col p-6" cut={16} interactive>
@@ -55,23 +55,30 @@ export function Commissions({ waypoint }: { waypoint: Waypoint }) {
         ))}
       </ul>
 
-      <ol
-        className="border-line-strong relative mt-16 grid gap-6 border-t pt-8 md:grid-cols-4"
-        aria-label="Process"
-      >
-        {commissions.process.map((p, i) => (
-          <li key={p.title} className="relative">
-            <span
-              aria-hidden="true"
-              className="bg-accent absolute -top-[36.5px] left-0 size-[9px] rotate-45"
-            />
-            <p className="type-label text-text">
-              {String(i + 1).padStart(2, "0")} {p.title}
-            </p>
-            <p className="text-text-muted mt-2 text-[15px] leading-snug">{p.body}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="relative mt-16">
+        <span
+          aria-hidden="true"
+          data-process-dot=""
+          className="bg-accent absolute -top-[3.5px] left-0 hidden size-2 rounded-full shadow-[0_0_12px_var(--accent)] md:block"
+        />
+        <ol
+          className="border-line-strong relative grid gap-6 border-t pt-8 md:grid-cols-4"
+          aria-label="Process"
+        >
+          {commissions.process.map((p, i) => (
+            <li key={p.title} className="relative">
+              <span
+                aria-hidden="true"
+                className="bg-accent absolute -top-[36.5px] left-0 size-[9px] rotate-45"
+              />
+              <p className="type-label text-text">
+                {String(i + 1).padStart(2, "0")} {p.title}
+              </p>
+              <p className="text-text-muted mt-2 text-[15px] leading-snug">{p.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <div id="commission-form" className="mt-16 scroll-mt-28 lg:mt-24">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

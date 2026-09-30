@@ -2,12 +2,13 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
-import { waypoints } from "@/lib/content";
+import { missions, waypoints, writing } from "@/lib/content";
 import { Clock } from "./Clock";
 import { Rail } from "./Rail";
 import { SectionIndex } from "./SectionIndex";
 import { ThemeToggle } from "./ThemeToggle";
 import { TopBar } from "./TopBar";
+import { ExperienceMount } from "@/components/experience/ExperienceMount";
 
 type Props = {
   children: ReactNode;
@@ -22,6 +23,12 @@ type Props = {
 
 export function Frame({ children, hint, mode = "full", spy, nav = true }: Props) {
   const ids = spy ?? waypoints.map((w) => w.id);
+  const experience = {
+    waypoints: waypoints.map(({ id, label, title, index }) => ({ id, label, title, index })),
+    email: profile.email,
+    missions: missions.map(({ slug, codename, title }) => ({ slug, codename, title })),
+    writing: writing.map((w) => ({ title: w.title, href: w.href })),
+  };
   const navItems = nav
     ? waypoints.filter((w) => w.nav).map((w) => ({ id: w.id, label: w.label }))
     : [];
@@ -35,8 +42,13 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
         {ui.skipToContent}
       </a>
 
-      <div className="border-line-strong pointer-events-none fixed inset-(--frame-inset) z-40 rounded-(--frame-radius) border">
-        <div className="glass pointer-events-auto absolute inset-x-0 top-0 rounded-t-(--frame-radius)">
+      <div className="pointer-events-none fixed inset-(--frame-inset) z-40">
+        {/* The 1px frame is its own layer so it can stroke itself in without clipping the chrome. */}
+        <div
+          aria-hidden="true"
+          className="frame-border border-line-strong absolute inset-0 rounded-(--frame-radius) border"
+        />
+        <div className="frame-chrome glass pointer-events-auto absolute inset-x-0 top-0 rounded-t-(--frame-radius)">
           <TopBar
             nav={navItems}
             spy={ids}
@@ -46,11 +58,15 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
             labels={{ recruiter: ui.recruiterMode, explore: ui.exploreFull }}
           />
         </div>
-        {mode === "full" && <Rail spy={ids} />}
+        {mode === "full" && (
+          <div className="frame-chrome hud-dim">
+            <Rail spy={ids} />
+          </div>
+        )}
 
         {/* Bottom HUD: theme, clock and base left; context hint right; the rail index moves here on mobile. */}
         <footer
-          className={`type-label text-text-muted border-line glass pointer-events-auto absolute inset-x-0 bottom-0 flex h-11 items-center justify-between rounded-b-(--frame-radius) border-t pr-4 pl-2 lg:h-12 lg:pr-6 lg:pl-4 ${
+          className={`frame-chrome hud-dim type-label text-text-muted border-line glass pointer-events-auto absolute inset-x-0 bottom-0 flex h-11 items-center justify-between rounded-b-(--frame-radius) border-t pr-4 pl-2 lg:h-12 lg:pr-6 lg:pl-4 ${
             mode === "full" ? "lg:left-(--rail-w) lg:rounded-bl-none" : ""
           }`}
         >
@@ -68,7 +84,7 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
 
       <main
         id="content"
-        className={`relative px-[calc(var(--frame-inset)+20px)] pt-[calc(var(--frame-inset)+var(--topbar-h)+24px)] pb-[calc(var(--frame-inset)+72px)] lg:pr-[calc(var(--frame-inset)+40px)] ${
+        className={`relative overflow-x-clip px-[calc(var(--frame-inset)+20px)] pt-[calc(var(--frame-inset)+var(--topbar-h)+24px)] pb-[calc(var(--frame-inset)+72px)] lg:pr-[calc(var(--frame-inset)+40px)] ${
           mode === "full"
             ? "lg:pl-[calc(var(--frame-inset)+var(--rail-w)+40px)]"
             : "lg:pl-[calc(var(--frame-inset)+40px)]"
@@ -77,6 +93,7 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
         {children}
       </main>
       {mode === "full" && <div className="grain" aria-hidden="true" />}
+      {mode === "full" && <ExperienceMount data={experience} />}
     </>
   );
 }

@@ -2,6 +2,8 @@
 
 export const contact = {
   heading: "Let's build something.",
+  /** Filled in by the motion layer when the visitor reaches the end; hidden until then. */
+  session: "You explored {n}/{total} waypoints in {time}",
   marquee: ["Available for full-time roles", "Open for commissions"],
   credits: [
     ["Design, engineering, writing", "Siddhanth Sethi"],
