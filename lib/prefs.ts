@@ -28,3 +28,24 @@ export function setHud(v: number) {
     localStorage.setItem("waypoint:hud", String(a));
   } catch {}
 }
+
+// ── Graphics (brief §8.4) ────────────────────────────────────────────────────────────────────────
+export type GraphicsChoice = "auto" | "ultra" | "high" | "medium" | "low" | "off";
+const GRAPHICS: GraphicsChoice[] = ["auto", "ultra", "high", "medium", "low", "off"];
+
+export function readGraphics(): GraphicsChoice {
+  try {
+    const g = localStorage.getItem("waypoint:graphics") as GraphicsChoice | null;
+    if (g && GRAPHICS.includes(g)) return g;
+  } catch {}
+  return "auto";
+}
+
+export function setGraphics(g: GraphicsChoice) {
+  try {
+    localStorage.setItem("waypoint:graphics", g);
+    // A deliberate choice clears the automatic step-down cap for this session.
+    sessionStorage.removeItem("waypoint:tier-cap");
+  } catch {}
+  window.dispatchEvent(new Event("waypoint:graphics"));
+}

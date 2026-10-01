@@ -208,3 +208,46 @@ The first version rendered the boot markup in JSX and let the inline script muta
 - The cursor (fine pointers, no reduced motion) hides itself over readable text and inputs so the native I-beam handles selection; the ring becomes `[ ]` brackets over anything interactive and leans toward primary buttons within 40px.
 - The first-visit controls toast shows once, on fine pointers only.
 - Achievements available now: First Steps, Cartographer, Completionist, Old School. The rest stay hidden until their mechanic exists. The Contact credits show `You explored n/N waypoints in mm:ss` once the visitor reaches the end.
+
+---
+
+## Phase 4 — the world
+
+### D-040 · The world is one lazy canvas on the home page, loaded inside the motion chunk
+
+`WorldMount` lives in the Phase 3 motion chunk, so the world adds **0 bytes** to initial JS (`/` stays at 179.1 KB gz). It mounts only on `/`, never in Recruiter Mode or on sub-pages. It then imports `detect-gpu` and the scene (`WorldCanvas`) on demand. Everything it loads lazily totals **378 KB gz** (JS only), against the brief's ≤3 MB on High and ≤1 MB on Low, because the world uses no models, textures or audio. drei is not used: the only piece needed was a performance monitor, and the brief's rule (under 45 fps for 2s → one tier down, never up) is ~40 lines in `lib/world/quality.ts`, unit-tested.
+
+### D-041 · Layers between the world and the text; posters when the world is off
+
+z-order behind content: posters (−3) < WebGL canvas (−2) < scrim/veil (−1). The hero keeps a left scrim behind the text (a solid `--bg` shaped by a mask, so it cross-fades with the theme). Every other section gets a 66% `--bg` veil, so text never depends on the world for contrast (brief §5.2). The CSS `StaticVista` stays as the stand-in while the world loads, and without JS.
+The world is **off** with reduced motion, the Off setting, no WebGL2, a lost context, or after the watchdog steps below Low. detect-gpu also rates software renderers (SwiftShader, as in CI) as tier 0 → Off. The pre-paint script sets `data-world="off"` before first paint when it already knows. Off shows an AVIF poster of the current biome (`data-biome`, set by the motion layer's scroll-spy). Only the active biome's image for the current theme is ever downloaded (9–105 KB). The posters are rendered from the real world by `npm run posters` (Ultra, DOM hidden, 1920×1200) and must be regenerated when the world changes.
+
+### D-042 · Framework friction from React Three Fiber, handled narrowly
+
+- R3F adds every three.js element to the global JSX namespace, which collapses the props of polymorphic `as: ElementType` components to `never`. The five HUD components now take an `HtmlTag` and render through `as as "div"` (`lib/tags.ts`).
+- The React Compiler's `react-hooks/immutability` rule flags R3F's intended pattern: mutating three.js objects inside `useFrame` so React doesn't re-render at 60 fps. It is switched off for `components/world/**` only.
+
+### D-043 · detect-gpu's benchmark data is self-hosted
+
+By default detect-gpu fetches its data from a third-party CDN at runtime. The files are copied byte-for-byte to `/public/benchmarks` (712 KB on disk; one ~20–150 KB file is fetched per device, from our origin) and excluded from Prettier so they stay identical. Credited in `CREDITS.md`. Re-copy them when upgrading detect-gpu.
+
+### D-044 · Quality tiers as built, and what was measured
+
+| Tier   | DPR  | Grass | Stars | Post                      | Crystal               |
+| ------ | ---- | ----- | ----- | ------------------------- | --------------------- |
+| Ultra  | 2    | 40k   | 3000  | bloom, god rays, vignette | physical transmission |
+| High   | 1.75 | 28k   | 2400  | bloom, god rays, vignette | physical transmission |
+| Medium | 1.5  | 12k   | 1500  | bloom, vignette           | fresnel shader        |
+| Low    | 1    | 3k    | 800   | none                      | fresnel shader        |
+
+Auto starts from detect-gpu (phones capped at Medium) and never steps up during a session (the cap is kept in `sessionStorage`). A deliberate choice in Settings clears it. Every material is precompiled with `compileAsync` before the world reports ready. Otherwise the first sight of a new material while scrolling caused ~1s stalls that tripped the watchdog on healthy GPUs. Ultra dropped its 4× MSAA: at DPR 2 it added cost and little visible benefit. Measurements are in `checkpoints/phase-4/fps.md` (`npm run fps`). On an M4, Auto chooses High and holds 60 fps. Ultra is a user-selectable ceiling that can dip in the mid-50s there; Auto never picks it.
+
+### D-045 · Composition choices
+
+- One island (radius 36) holds every biome: vista (hero, Character, Loadout, Off-Duty), ruins (Missions), sky (Ranked, Contact), library (Archive, Training), path (Journey, Commissions). Each waypoint's shot has a _night bias_, so Ranked and Contact bring out the stars even by day, passing through lavender blue hour, never orange.
+- The Ranked constellation is GraphSTL's own example graph, with Dijkstra's A→C→D→F path lit in mint (computed by `lib/graph/dijkstra.ts`, not drawn by hand).
+- Portrait screens blend to their own framing (the hero crystal sits low, under the text), because the same vertical FOV sees far less width.
+- The hero's IGLOO leader line is now a DOM label that the crystal positions every frame, so it stays attached to the real 3D object.
+- The beacon's sweeping light cone was removed: from the hero camera it read as a pale wedge across the text. The lamp and a small halo remain.
+- Clicking the crystal (outside any text or control) shatters and re-forms it and unlocks _Shatterproof_. Hovering a Character card lights its sigil stone.
+- The Day/Night DOM cross-fade is now 1.6s, in step with the world (was 0.9s).

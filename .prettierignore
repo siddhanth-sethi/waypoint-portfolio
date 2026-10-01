@@ -3,3 +3,6 @@ node_modules
 reference
 package-lock.json
 PORTFOLIO_BRIEF.md
+checkpoints
+# Vendored detect-gpu benchmark data, copied byte-for-byte (D-043)
+public/benchmarks

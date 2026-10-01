@@ -1,9 +1,10 @@
 // ChamferCard — inspired by KPR's folder-cut cards; 1px chamfered outline, solid or glass body.
-import type { ElementType, ReactNode } from "react";
+import type { HtmlTag } from "@/lib/tags";
+import type { ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
-  as?: ElementType;
+  as?: HtmlTag;
   surface?: "elev" | "glass" | "none";
   cut?: number;
   className?: string;
@@ -12,12 +13,13 @@ type Props = {
 
 export function ChamferCard({
   children,
-  as: Tag = "div",
+  as = "div",
   surface = "elev",
   cut = 14,
   className = "",
   interactive = false,
 }: Props) {
+  const Tag = as as "div"; // see lib/tags.ts
   const bg = surface === "elev" ? "bg-bg-elev" : surface === "glass" ? "glass" : "";
   return (
     <Tag

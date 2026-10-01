@@ -29,7 +29,11 @@ export function About({ waypoint, leetcode }: { waypoint: Waypoint; leetcode: Le
           {attunements.map((a, i) => {
             const Sigil = attunementSigils[a.id];
             return (
-              <li key={a.id} className={i % 3 === 1 ? "lg:translate-y-10" : ""}>
+              <li
+                key={a.id}
+                className={i % 3 === 1 ? "lg:translate-y-10" : ""}
+                data-attunement={a.id}
+              >
                 <details className="chamfer group/att h-full p-5 [--cut:14px] open:[--chamfer-border:var(--text-muted)]">
                   <span aria-hidden="true" className="chamfer-bg bg-bg-elev" />
                   <summary className="flex cursor-pointer list-none flex-col gap-6 [&::-webkit-details-marker]:hidden">

@@ -1,13 +1,14 @@
 // ScrambleText — inspired by IGLOO's HUD decode. Mono labels, nav, buttons, stats and indices only; never body text.
 "use client";
 
-import { useEffect, useRef, type ElementType } from "react";
+import type { HtmlTag } from "@/lib/tags";
+import { useEffect, useRef } from "react";
 import { useInViewOnce } from "@/lib/hooks";
 import { useScramble } from "./useScramble";
 
 type Props = {
   text: string;
-  as?: ElementType;
+  as?: HtmlTag;
   className?: string;
   /** `inView` decodes on first reveal; `mount` on hydration; `none` only when `replay` changes. */
   trigger?: "inView" | "mount" | "none";
@@ -15,13 +16,8 @@ type Props = {
   replay?: number;
 };
 
-export function ScrambleText({
-  text,
-  as: Tag = "span",
-  className,
-  trigger = "inView",
-  replay,
-}: Props) {
+export function ScrambleText({ text, as = "span", className, trigger = "inView", replay }: Props) {
+  const Tag = as as "div"; // see lib/tags.ts
   const ref = useRef<HTMLElement>(null);
   const inView = useInViewOnce(ref);
   const { display, play } = useScramble(text);
@@ -35,7 +31,7 @@ export function ScrambleText({
   }, [replay, play]);
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={ref as React.RefObject<HTMLDivElement | null>} className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">{display}</span>
     </Tag>

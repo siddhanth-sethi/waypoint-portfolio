@@ -41,7 +41,7 @@ export const achievements: Achievement[] = [
     id: "shatterproof",
     title: "Shatterproof",
     description: "Shattered the crystal.",
-    available: false,
+    available: true,
   },
   {
     id: "photographer",

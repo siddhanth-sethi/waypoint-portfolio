@@ -28,6 +28,21 @@ export const overlays = {
   settings: {
     title: "Settings",
     tabs: { display: "Display", motion: "Motion", progress: "Progress" },
+    graphics: {
+      legend: "Graphics",
+      options: {
+        auto: "Auto",
+        ultra: "Ultra",
+        high: "High",
+        medium: "Medium",
+        low: "Low",
+        off: "Off",
+      },
+      note: "Auto picks a tier for your GPU and steps down if the frame rate drops. Off shows still images.",
+      active: "Running",
+      loading: "Loading",
+      stills: "Still images",
+    },
     theme: {
       legend: "Theme",
       night: "Night",

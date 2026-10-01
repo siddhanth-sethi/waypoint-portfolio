@@ -16,7 +16,16 @@ import { AchievementSigil } from "@/components/hud/Sigils";
 import { achievements } from "@/content/achievements";
 import { overlays } from "@/content/overlays";
 import { prefersReducedMotion } from "@/lib/hooks";
-import { readHud, readMotionPref, setHud, setMotionPref, type MotionPref } from "@/lib/prefs";
+import {
+  readGraphics,
+  readHud,
+  readMotionPref,
+  setGraphics,
+  setHud,
+  setMotionPref,
+  type GraphicsChoice,
+  type MotionPref,
+} from "@/lib/prefs";
 import { resetProgress, useProgress } from "@/lib/progress";
 import { actions } from "@/lib/store";
 import { setThemeMode, useThemeMode, type ThemeMode } from "@/lib/theme";
@@ -121,14 +130,16 @@ function Segmented<T extends string>({
   value,
   options,
   onChange,
+  cols,
 }: {
   name: string;
   value: T | null;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
+  cols?: 3;
 }) {
   return (
-    <div className="flex gap-2">
+    <div className={cols ? "grid grid-cols-3 gap-2" : "flex gap-2"}>
       {options.map((o) => (
         <label
           key={o.value}
@@ -150,11 +161,58 @@ function Segmented<T extends string>({
   );
 }
 
+function subscribeGraphics(cb: () => void) {
+  addEventListener("waypoint:graphics", cb);
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-world", "data-tier"],
+  });
+  return () => {
+    removeEventListener("waypoint:graphics", cb);
+    mo.disconnect();
+  };
+}
+
+/** What the world is actually doing right now: "Running · High", "Loading", "Still images". */
+function worldStatus(): string {
+  const g = t.graphics;
+  const { world, tier } = document.documentElement.dataset;
+  if (world === "off") return g.stills;
+  if (world === "live" && tier && tier in g.options)
+    return `${g.active} · ${g.options[tier as GraphicsChoice]}`;
+  return g.loading;
+}
+
 function DisplayPanel() {
   const mode = useThemeMode();
   const [hud, setHudState] = useState(readHud);
+  const graphics = useSyncExternalStore(
+    subscribeGraphics,
+    readGraphics,
+    () => "auto" as GraphicsChoice,
+  );
+  const status = useSyncExternalStore(subscribeGraphics, worldStatus, () => "");
+  const home = typeof location !== "undefined" && location.pathname === "/";
   return (
     <>
+      {home && (
+        <Row legend={t.graphics.legend} note={t.graphics.note}>
+          <Segmented<GraphicsChoice>
+            name="graphics"
+            value={graphics}
+            onChange={setGraphics}
+            cols={3}
+            options={(Object.keys(t.graphics.options) as GraphicsChoice[]).map((value) => ({
+              value,
+              label: t.graphics.options[value],
+            }))}
+          />
+          <p className="type-label text-text-muted mt-3" aria-live="polite">
+            {status}
+          </p>
+        </Row>
+      )}
       <Row legend={t.theme.legend} note={t.theme.note}>
         <Segmented<ThemeMode>
           name="theme"

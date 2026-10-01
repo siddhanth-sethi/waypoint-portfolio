@@ -1,12 +1,12 @@
 // DisplayHeading — KPR-scale wide type with our signature: one glyph drawn as a hollow 1px outline until read.
-import type { ElementType } from "react";
+import type { HtmlTag } from "@/lib/tags";
 
 type Props = {
   text: string;
   /** Index of the glyph to render hollow ("unscanned"). */
   hollow?: number;
   filled?: boolean;
-  as?: ElementType;
+  as?: HtmlTag;
   size?: "xl" | "l" | "h2";
   className?: string;
   id?: string;
@@ -19,10 +19,11 @@ export function DisplayHeading({
   text,
   hollow,
   filled = false,
-  as: Tag = "h2",
+  as = "h2",
   size = "l",
   className = "",
 }: Props) {
+  const Tag = as as "div"; // see lib/tags.ts
   const i = hollow ?? -1;
   return (
     <Tag id={id} className={`${sizes[size]} ${className}`}>

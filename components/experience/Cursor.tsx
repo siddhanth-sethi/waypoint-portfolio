@@ -71,7 +71,10 @@ export function Cursor() {
     const onOver = (e: PointerEvent) => {
       const el = e.target instanceof Element ? e.target : null;
       const hit = el?.closest<HTMLElement>(INTERACTIVE);
-      const state = hit ? "bracket" : el?.closest(TEXT) ? "text" : "idle";
+      const text = !hit && el?.closest(TEXT);
+      // Over empty space the live world is what's under the pointer: show a crosshair.
+      const world = document.documentElement.dataset.world === "live";
+      const state = hit ? "bracket" : text ? "text" : world ? "world" : "idle";
       r.dataset.state = d.dataset.state = state;
     };
     const onLeave = () => (r.dataset.state = d.dataset.state = "hidden");

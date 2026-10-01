@@ -4,7 +4,7 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { MotionScope } from "@/components/providers/MotionScope";
 import { overlays } from "@/content/overlays";
 import { claimKey, claimPending, type Overlay as OverlayId } from "@/lib/bus";
@@ -12,6 +12,8 @@ import { usePrefersReducedMotion } from "@/lib/hooks";
 import { sessionStart, unlock, useProgress, visit } from "@/lib/progress";
 import { actions, useUi } from "@/lib/store";
 import { istTheme, readMode, setThemeMode } from "@/lib/theme";
+import { shots } from "@/lib/world/layout";
+import { WorldMount } from "@/components/world/WorldMount";
 import { Cursor } from "./Cursor";
 import { startEngine, TOP_OFFSET, type Engine } from "./engine";
 import { CommandPalette } from "./overlays/CommandPalette";
@@ -172,6 +174,10 @@ export default function Experience({ data }: { data: ExperienceData }) {
           const id = e.target.id;
           setCurrent(id);
           visit(id);
+          // Veil strength and the poster fallback follow the current waypoint (D-041).
+          document.documentElement.dataset.at = id;
+          const biome = shots[id]?.biome;
+          if (biome) document.documentElement.dataset.biome = biome;
           if (id !== data.waypoints[0]?.id) unlock("first-steps");
         }
       },
@@ -226,8 +232,34 @@ export default function Experience({ data }: { data: ExperienceData }) {
     return () => clearTimeout(id);
   }, [fine]);
 
+  const home = typeof location !== "undefined" && location.pathname === "/";
+  const ids = useMemo(() => data.waypoints.map((w) => w.id), [data.waypoints]);
+
+  // Hovering a Character card lights its sigil stone in the world.
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-attunement]"));
+    const send = (id: string | null) =>
+      dispatchEvent(new CustomEvent("waypoint:attune", { detail: id }));
+    const on = (e: Event) => send((e.currentTarget as HTMLElement).dataset.attunement ?? null);
+    const off = () => send(null);
+    cards.forEach((c) => {
+      c.addEventListener("pointerenter", on);
+      c.addEventListener("focusin", on);
+      c.addEventListener("pointerleave", off);
+      c.addEventListener("focusout", off);
+    });
+    return () =>
+      cards.forEach((c) => {
+        c.removeEventListener("pointerenter", on);
+        c.removeEventListener("focusin", on);
+        c.removeEventListener("pointerleave", off);
+        c.removeEventListener("focusout", off);
+      });
+  }, []);
+
   return (
     <MotionScope>
+      {home && <WorldMount ids={ids} reduced={reduced} />}
       {fine && !reduced && <Cursor />}
       <AnimatePresence>
         {overlay === "map" && (

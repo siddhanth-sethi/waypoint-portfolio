@@ -1,9 +1,10 @@
 // Brackets — inspired by IGLOO's [ X / Twitter ] selector. Corner brackets for focus, selection and scan.
-import type { ElementType, ReactNode } from "react";
+import type { HtmlTag } from "@/lib/tags";
+import type { ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
-  as?: ElementType;
+  as?: HtmlTag;
   /** `idle` shows brackets on hover/focus-within only; `active` always shows them. */
   state?: "idle" | "active";
   size?: number;
@@ -13,12 +14,13 @@ type Props = {
 
 export function Brackets({
   children,
-  as: Tag = "span",
+  as = "span",
   state = "active",
   size = 10,
   color,
   className = "",
 }: Props) {
+  const Tag = as as "div"; // see lib/tags.ts
   const style = {
     "--bracket-size": `${size}px`,
     ...(color ? { "--bracket-color": color } : {}),

@@ -2,11 +2,11 @@
 // and the look of the no-WebGL fallback. Original geometry; no textures, no game assets.
 import { hero } from "@/content/hero";
 
-export function StaticVista() {
+export function StaticVista({ scrim = true }: { scrim?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[100dvh] min-h-[640px] overflow-hidden"
+      className="static-vista pointer-events-none absolute inset-x-0 top-0 -z-10 h-[100dvh] min-h-[640px] overflow-hidden"
     >
       <div
         className="absolute inset-0 transition-[background] duration-1000"
@@ -35,14 +35,17 @@ export function StaticVista() {
         className="absolute inset-x-0 bottom-0 h-1/2"
         style={{ background: "linear-gradient(180deg, transparent 0%, var(--bg) 70%)" }}
       />
-      {/* Left scrim keeps the HUD text independent of the world (brief §5.2). */}
-      <div
-        className="absolute inset-y-0 left-0 w-full lg:w-[62%]"
-        style={{
-          background:
-            "linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 70%, transparent) 55%, transparent)",
-        }}
-      />
+      {/* Left scrim keeps the HUD text independent of the world (brief §5.2). On the home page the
+          Backdrop's scrim does this job, so it also covers the live world. */}
+      {scrim && (
+        <div
+          className="absolute inset-y-0 left-0 w-full lg:w-[62%]"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 70%, transparent) 55%, transparent)",
+          }}
+        />
+      )}
     </div>
   );
 }

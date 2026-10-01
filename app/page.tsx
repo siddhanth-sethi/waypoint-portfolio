@@ -2,6 +2,7 @@
 import { BootSequence } from "@/components/experience/BootSequence";
 import { Frame } from "@/components/frame/Frame";
 import { StaticVista } from "@/components/hero/StaticVista";
+import { Backdrop } from "@/components/world/Backdrop";
 import { About } from "@/components/sections/About";
 import { Archive } from "@/components/sections/Archive";
 import { Commissions } from "@/components/sections/Commissions";
@@ -34,7 +35,8 @@ export default async function Home() {
 
   return (
     <Frame>
-      <StaticVista />
+      <Backdrop />
+      <StaticVista scrim={false} />
       <Hero />
       {about && <About waypoint={about} leetcode={leetcode.data} />}
       {missions && <Missions waypoint={missions} />}

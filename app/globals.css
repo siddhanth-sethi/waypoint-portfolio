@@ -114,9 +114,10 @@ body {
   font-family: var(--font-sans);
   font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   line-height: 1.55;
+  /* 1.6s: in step with the world's time-of-day transition (brief §8.3). */
   transition:
-    background-color 0.9s var(--ease-in-out),
-    color 0.9s var(--ease-in-out);
+    background-color 1.6s var(--ease-in-out),
+    color 1.6s var(--ease-in-out);
 }
 
 ::selection {
@@ -859,4 +860,138 @@ html[data-cursor="on"]
 /* The palette input's focus is shown by its row's ice-blue underline, not a box inside the chamfer. */
 .palette-input:focus-visible {
   outline: none;
+}
+
+/* ---------------------------------------------------------------- world layers (Phase 4, D-041)
+   z-order behind the content: posters (-3) < WebGL canvas (-2) < scrim / veil (-1). */
+
+.backdrop > * {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.posters {
+  z-index: -3;
+  display: none;
+}
+html[data-world="off"] .posters {
+  display: block;
+}
+/* Only the active biome carries an image, so only one poster is ever downloaded at a time. */
+.poster {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-in-out);
+}
+html[data-biome="vista"] .poster[data-poster="vista"] {
+  background-image: url("/posters/vista-night.avif");
+  opacity: 1;
+}
+html[data-theme="day"][data-biome="vista"] .poster[data-poster="vista"] {
+  background-image: url("/posters/vista-day.avif");
+}
+html[data-biome="ruins"] .poster[data-poster="ruins"] {
+  background-image: url("/posters/ruins-night.avif");
+  opacity: 1;
+}
+html[data-theme="day"][data-biome="ruins"] .poster[data-poster="ruins"] {
+  background-image: url("/posters/ruins-day.avif");
+}
+html[data-biome="sky"] .poster[data-poster="sky"] {
+  background-image: url("/posters/sky-night.avif");
+  opacity: 1;
+}
+html[data-theme="day"][data-biome="sky"] .poster[data-poster="sky"] {
+  background-image: url("/posters/sky-day.avif");
+}
+html[data-biome="library"] .poster[data-poster="library"] {
+  background-image: url("/posters/library-night.avif");
+  opacity: 1;
+}
+html[data-theme="day"][data-biome="library"] .poster[data-poster="library"] {
+  background-image: url("/posters/library-day.avif");
+}
+html[data-biome="path"] .poster[data-poster="path"] {
+  background-image: url("/posters/path-night.avif");
+  opacity: 1;
+}
+html[data-theme="day"][data-biome="path"] .poster[data-poster="path"] {
+  background-image: url("/posters/path-day.avif");
+}
+
+.veil {
+  z-index: -1;
+  transition: opacity 0.9s var(--ease-in-out);
+}
+.veil-hero {
+  background-color: color-mix(in oklab, var(--bg) 58%, transparent);
+  transition:
+    opacity 0.9s var(--ease-in-out),
+    background-color 1.6s var(--ease-in-out);
+}
+/* A solid colour shaped by a mask (not a gradient), so it cross-fades with the theme in 1.6s. */
+@media (min-width: 1024px) {
+  .veil-hero {
+    background-color: var(--bg);
+    mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.72) 36%, transparent 62%);
+  }
+}
+.veil-content {
+  background-color: color-mix(in oklab, var(--bg) 66%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.9s var(--ease-in-out),
+    background-color 1.6s var(--ease-in-out);
+}
+html[data-at]:not([data-at="origin"]) .veil-hero {
+  opacity: 0;
+}
+html[data-at]:not([data-at="origin"]) .veil-content {
+  opacity: 1;
+}
+
+/* The CSS vista is the stand-in while the world loads, and without JS; it steps aside for either. */
+.static-vista {
+  transition: opacity 1.2s var(--ease-in-out);
+}
+html[data-world="live"] .static-vista,
+html[data-world="off"] .static-vista {
+  opacity: 0;
+}
+.world-canvas {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-in-out);
+}
+html[data-world="live"] .world-canvas {
+  opacity: 1;
+}
+
+.origin-leader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+@media (min-width: 1024px) {
+  html[data-world="live"][data-at="origin"] .origin-leader {
+    display: block;
+  }
+}
+
+/* Over the world, the cursor becomes a crosshair (brief §9.8). */
+.cursor-ring[data-state="world"] .cursor-ring-shape {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 0;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--text), var(--text)) center / 1px 100% no-repeat,
+    linear-gradient(var(--text), var(--text)) center / 100% 1px no-repeat;
+  opacity: 0.7;
 }
