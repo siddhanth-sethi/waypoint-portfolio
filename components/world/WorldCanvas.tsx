@@ -4,7 +4,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FpsWatch, TIERS, type LiveTier } from "@/lib/world/quality";
 import { Crystal } from "./Crystal";
 import { Director } from "./Director";
@@ -58,6 +58,7 @@ export default function WorldCanvas({ ids, tier, auto, onReady, onSlow, onLost }
       <Ruins />
       <Monoliths />
       {s.bloom && <PostFX godRays={s.godRays} multisampling={0} />}
+      <Capture composer={s.bloom} />
       <Monitor
         ids={ids}
         tier={tier}
@@ -68,6 +69,33 @@ export default function WorldCanvas({ ids, tier, auto, onReady, onSlow, onLost }
       />
     </Canvas>
   );
+}
+
+/**
+ * Photo Mode capture: on request, grabs the next composed frame as a PNG. Mounted only for that one frame,
+ * because a positive-priority useFrame takes over rendering; without post-processing it renders itself.
+ */
+function Capture({ composer }: { composer: boolean }) {
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    const on = () => setPending(true);
+    addEventListener("waypoint:photo-capture", on);
+    return () => removeEventListener("waypoint:photo-capture", on);
+  }, []);
+  return pending ? <Grab composer={composer} done={() => setPending(false)} /> : null;
+}
+
+function Grab({ composer, done }: { composer: boolean; done: () => void }) {
+  const fired = useRef(false);
+  useFrame(({ gl, scene, camera }) => {
+    if (fired.current) return;
+    fired.current = true;
+    if (!composer) gl.render(scene, camera);
+    const url = gl.domElement.toDataURL("image/png");
+    dispatchEvent(new CustomEvent("waypoint:photo-captured", { detail: url }));
+    done();
+  }, 2);
+  return null;
 }
 
 function Monitor({ ids, tier, auto, onReady, onSlow, onLost }: Props) {

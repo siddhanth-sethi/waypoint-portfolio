@@ -39,6 +39,8 @@ test("an explicit tier renders the world without errors, and Settings can switch
   isMobile,
 }) => {
   test.skip(isMobile, "one viewport is enough for a software-rendered world");
+  // CI renders WebGL in software (SwiftShader); a small canvas keeps it from starving parallel workers.
+  await page.setViewportSize({ width: 800, height: 500 });
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

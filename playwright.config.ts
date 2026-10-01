@@ -7,6 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Headless Chromium renders WebGL and backdrop blur in software (SwiftShader) across parallel workers;
+  // lazy chunks and eased scroll flights need more than the default 5s there.
+  expect: { timeout: 10_000 },
   use: { baseURL: `http://localhost:${PORT}`, trace: "on-first-retry" },
   projects: [
     {

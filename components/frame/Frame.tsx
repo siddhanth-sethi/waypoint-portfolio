@@ -78,6 +78,10 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
           <div className="flex items-center gap-4">
             {mode === "full" && <SectionIndex spy={ids} className="lg:hidden" />}
             {hint && <span className="hidden lg:inline">{hint}</span>}
+            {/* Scan / Photo buttons are portalled here by the motion layer (components/experience/scan). */}
+            {mode === "full" && (
+              <div data-hud-slot="" className="hidden items-center gap-4 lg:flex" />
+            )}
           </div>
         </footer>
       </div>

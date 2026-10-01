@@ -54,13 +54,13 @@ export function Ranked({ waypoint, leetcode, github }: Props) {
       aside={
         <>
           {/* Read by the boot sequence's "syncing ranked data" line: a real result, never a timer. */}
-          <span hidden data-stats={live ? "live" : "cached"} />
+          <span hidden data-stats={live ? "live" : "cached"} data-synced={syncedAt} />
           <SyncAge live={live} syncedAt={syncedAt} />
         </>
       }
     >
       <div className="grid gap-4 lg:grid-cols-12">
-        <ChamferCard className="p-6 lg:col-span-7 lg:p-8" cut={16}>
+        <ChamferCard className="p-6 lg:col-span-7 lg:p-8" cut={16} scan="leetcode">
           <CardHead title="LeetCode" href={profile.links.leetcode}>
             <span className="type-label text-text-muted">@{lc.username}</span>
           </CardHead>
@@ -101,7 +101,7 @@ export function Ranked({ waypoint, leetcode, github }: Props) {
         </ChamferCard>
 
         <div className="grid gap-4 lg:col-span-5">
-          <ChamferCard className="p-6" cut={16}>
+          <ChamferCard className="p-6" cut={16} scan="github">
             <CardHead title="GitHub" href={profile.links.github}>
               <span className="type-label text-text-muted">@{gh.username}</span>
             </CardHead>

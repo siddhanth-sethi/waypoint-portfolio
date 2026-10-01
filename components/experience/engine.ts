@@ -9,7 +9,8 @@ import { startOdometers } from "./odometer";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const TOP_OFFSET = -96;
+/** Extra offset for anchor travel. 0: Lenis already honours each section's own scroll-margin-top. */
+export const TOP_OFFSET = 0;
 
 export type Engine = { lenis: Lenis | null; destroy: () => void };
 

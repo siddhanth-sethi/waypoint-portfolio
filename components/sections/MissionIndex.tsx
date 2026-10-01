@@ -24,7 +24,7 @@ const pad = (i: number) => String(i + 1).padStart(3, "0");
 
 export function MissionIndex({ rows, visuals, visualsMobile, briefings }: Props) {
   return (
-    <div className="mi">
+    <div className="mi" data-scan="missions">
       <fieldset className="type-label mb-8 hidden gap-2 lg:flex">
         <legend className="sr-only">View</legend>
         {(["column", "list"] as const).map((v) => (

@@ -25,7 +25,11 @@ export function About({ waypoint, leetcode }: { waypoint: Waypoint; leetcode: Le
       <WordFill text={aboutStatement} className="type-statement max-w-4xl" />
 
       <div className="mt-16 grid gap-10 lg:mt-24 xl:grid-cols-[1fr_20rem]">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Attunements">
+        <ul
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label="Attunements"
+          data-scan="attunements"
+        >
           {attunements.map((a, i) => {
             const Sigil = attunementSigils[a.id];
             return (

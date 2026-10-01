@@ -22,7 +22,10 @@ export function RoleCycler({
   }, [roles.length, reduce]);
 
   return (
-    <p className={`type-label text-text flex items-center gap-3 ${className}`}>
+    <p
+      data-scan="role-cycler"
+      className={`type-label text-text flex items-center gap-3 ${className}`}
+    >
       <span className="sr-only">{roles.join(", ")}</span>
       <span aria-hidden="true" className="text-text-muted">
         {String(i + 1).padStart(2, "0")}/{String(roles.length).padStart(2, "0")}

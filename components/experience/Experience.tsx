@@ -14,7 +14,10 @@ import { actions, useUi } from "@/lib/store";
 import { istTheme, readMode, setThemeMode } from "@/lib/theme";
 import { shots } from "@/lib/world/layout";
 import { WorldMount } from "@/components/world/WorldMount";
+import { SimMounts } from "@/components/sims/SimMounts";
+import { setPhoto } from "@/lib/photo";
 import { Cursor } from "./Cursor";
+import { Modes } from "./scan/Modes";
 import { startEngine, TOP_OFFSET, type Engine } from "./engine";
 import { CommandPalette } from "./overlays/CommandPalette";
 import { MapOverlay } from "./overlays/MapOverlay";
@@ -96,8 +99,43 @@ export default function Experience({ data }: { data: ExperienceData }) {
     // Next frame: the overlay's scroll lock has been released.
     requestAnimationFrame(() => {
       const lenis = engine.current?.lenis;
-      if (lenis) lenis.scrollTo(el, { offset: TOP_OFFSET, duration: 1.2, easing: inOut });
-      else el.scrollIntoView({ block: "start" });
+      // Content can grow above the target during or just after the flight (simulations mount as they
+      // near the viewport). Until the visitor scrolls again, or for 3s after arriving, keep the
+      // destination pinned: loading content never moves where someone asked to go.
+      let arrived = false;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      const snap = () => {
+        if (Math.abs(el.getBoundingClientRect().top - margin + TOP_OFFSET) <= 4) return;
+        if (lenis) lenis.scrollTo(el, { offset: TOP_OFFSET, immediate: true, force: true });
+        else el.scrollIntoView({ block: "start" });
+      };
+      const ro = new ResizeObserver(() => arrived && snap());
+      const stop = () => {
+        ro.disconnect();
+        removeEventListener("wheel", stop);
+        removeEventListener("touchstart", stop);
+        removeEventListener("keydown", stop);
+      };
+      ro.observe(document.body);
+      addEventListener("wheel", stop, { passive: true });
+      addEventListener("touchstart", stop, { passive: true });
+      addEventListener("keydown", stop);
+      const arrive = () => {
+        arrived = true;
+        snap();
+        window.setTimeout(stop, 3000);
+      };
+      if (lenis)
+        lenis.scrollTo(el, {
+          offset: TOP_OFFSET,
+          duration: 1.2,
+          easing: inOut,
+          onComplete: arrive,
+        });
+      else {
+        el.scrollIntoView({ block: "start" });
+        arrive();
+      }
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });
     });
@@ -128,6 +166,12 @@ export default function Experience({ data }: { data: ExperienceData }) {
       if (konami.current === KONAMI.length) {
         konami.current = 0;
         unlock("old-school");
+        // The Konami reward: Photo Mode, where the world can run it (brief §4).
+        if (
+          matchMedia("(pointer: fine)").matches &&
+          document.documentElement.dataset.world === "live"
+        )
+          setPhoto(true);
       }
       if (meta || overlay === "palette" || overlay === "settings") return;
       if (k === "m") open(overlay === "map" ? null : "map");
@@ -260,6 +304,8 @@ export default function Experience({ data }: { data: ExperienceData }) {
   return (
     <MotionScope>
       {home && <WorldMount ids={ids} reduced={reduced} />}
+      <SimMounts />
+      <Modes blocked={!!overlay} fine={fine} />
       {fine && !reduced && <Cursor />}
       <AnimatePresence>
         {overlay === "map" && (

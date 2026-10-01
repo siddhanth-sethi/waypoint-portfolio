@@ -35,7 +35,7 @@ export function Loadout({ waypoint, leetcode }: { waypoint: Waypoint; leetcode: 
       }
     >
       <p className="type-label text-text-muted mb-4">Equipped</p>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-scan="loadout">
         {loadout.equipped.map((e, i) => (
           <li key={e.name} className="group/eq relative">
             <div

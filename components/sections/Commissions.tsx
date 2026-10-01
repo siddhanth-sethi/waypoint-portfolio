@@ -80,7 +80,7 @@ export function Commissions({ waypoint }: { waypoint: Waypoint }) {
         </ol>
       </div>
 
-      <div id="commission-form" className="mt-16 scroll-mt-28 lg:mt-24">
+      <div id="commission-form" className="mt-16 scroll-mt-28 lg:mt-24" data-scan="commission-form">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <h3 className="type-h2">Start a commission</h3>
           {cal && (

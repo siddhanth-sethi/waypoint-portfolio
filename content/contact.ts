@@ -5,6 +5,8 @@ export const contact = {
   /** Filled in by the motion layer when the visitor reaches the end; hidden until then. */
   session: "You explored {n}/{total} waypoints in {time}",
   marquee: ["Available for full-time roles", "Open for commissions"],
+  /** Opens the full experience with Scan Mode on (brief §9.4). */
+  howBuilt: { label: "How this site is built", href: "/?scan=1" },
   credits: [
     ["Design, engineering, writing", "Siddhanth Sethi"],
     ["Built with", "Next.js · React · Tailwind CSS · GSAP"],

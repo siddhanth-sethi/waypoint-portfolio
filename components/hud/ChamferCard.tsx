@@ -9,6 +9,8 @@ type Props = {
   cut?: number;
   className?: string;
   interactive?: boolean;
+  /** Scan Mode registry key (content/scanRegistry.ts). */
+  scan?: string;
 };
 
 export function ChamferCard({
@@ -18,11 +20,13 @@ export function ChamferCard({
   cut = 14,
   className = "",
   interactive = false,
+  scan,
 }: Props) {
   const Tag = as as "div"; // see lib/tags.ts
   const bg = surface === "elev" ? "bg-bg-elev" : surface === "glass" ? "glass" : "";
   return (
     <Tag
+      data-scan={scan}
       className={`chamfer ${
         interactive
           ? "transition-[--chamfer-border] hover:[--chamfer-border:var(--text-muted)]"

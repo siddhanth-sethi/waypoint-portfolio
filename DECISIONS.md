@@ -251,3 +251,62 @@ Auto starts from detect-gpu (phones capped at Medium) and never steps up during 
 - The beacon's sweeping light cone was removed: from the hero camera it read as a pale wedge across the text. The lamp and a small halo remain.
 - Clicking the crystal (outside any text or control) shatters and re-forms it and unlocks _Shatterproof_. Hovering a Character card lights its sigil stone.
 - The Day/Night DOM cross-fade is now 1.6s, in step with the world (was 0.9s).
+
+---
+
+## Phase 5 — signature features
+
+### D-046 · The LogStream simulation follows LogPort's code, not the brief's wording
+
+Every rule in `lib/sims/logstream.ts` comes from `Projects/LogPort/backend/src`:
+
+- **Rate limiting:** per key and endpoint, a sorted-set sliding window of 20 batch requests per 10s. Rejected requests are recorded too, because the ZADD runs in the same pipeline, so a flooding key stays locked out.
+- **Ingest:** LPUSH plus a Pub/Sub publish per request.
+- **Worker:** `LMPOP … COUNT 100` every 500ms; flush at 100 or every 2s; on insert failure, back off 500 → 1000 → 2000ms, then send the batch to the DLQ. A graceful stop flushes the buffer first.
+- **Dashboard:** the socket reconnects after a fixed 3s, missing what was published meanwhile; pause buffers into a pending count.
+
+Three deviations from the brief:
+
+1. "LPUSH/BRPOP" became **LMPOP**, the call the code actually makes (also corrected on the site; logged in CONTENT_TODO).
+2. The brief's single "Kill worker" toggle is split into **Stop worker** (the queue grows) and **ClickHouse down** (retries, then DLQ), because in the real code backoff and the DLQ happen on insert failure, not on worker death.
+3. The throughput slider runs **30–300 logs/s**, not 100 → 50k. With LogPort's defaults one worker drains about 200 logs/s, so 50k would imply a capacity the code doesn't have; above 200 the sim shows real backpressure.
+
+A dot is one batch request. Nine unit tests pin each behaviour.
+
+### D-047 · GraphSTL's algorithms run for real, ported line by line
+
+`lib/graph/algorithms.ts` ports all 10 of GraphSTL's algorithms as step generators: BFS, DFS, Dijkstra, A*, Bellman-Ford, Floyd-Warshall, Kruskal, Tarjan, Kosaraju and Kahn. They keep the C++ return shapes and quirks: early exit at the target, Bellman-Ford's early stop and `{min, {}}` negative-cycle sentinel, and Kahn's `{}` on a cycle. Kruskal treats undirected edges once, and **Kahn and Kosaraju refuse undirected graphs, mirroring GraphSTL's `static_assert(IsDirected)`**.
+
+Tests cross-check 200 random graphs: all four shortest-path algorithms agree, Kruskal equals a brute-force Prim, Tarjan equals Kosaraju, and Kahn yields only valid orders. Constellations use weights `ceil(distance / 60)`, which keeps the straight-line A* heuristic admissible (tested). The C++ panel shows GraphSTL's real public call, plus a condensed excerpt of `graph_algorithms.h` whose highlighted line tracks every step. "TS run" is the measured time of the whole algorithm, averaged over 25 runs.
+
+### D-048 · Simulations replace the static diagrams only when near the viewport
+
+Missions and the case-study pages server-render the Phase 2 architecture diagram inside `[data-sim]`. The motion layer portals the simulation in (its chunk loads on demand) and hides the diagram only once the simulation has rendered. Without JS, and in Recruiter Mode, the diagram remains. LogStream draws to Canvas 2D and pauses offscreen and in hidden tabs; GraphSTL is SVG, so every star is a keyboard-operable button. With reduced motion, both start paused. The engine lives outside React's render path: the DOM reads a snapshot published four times a second, as the React Compiler rules require.
+
+Fast travel now pins its destination for 3s after arriving, or until the visitor scrolls, because simulations mounting mid-flight made the page taller and landings short. The anchor offset also became 0: Lenis already honours each section's `scroll-margin-top`, so the old −96 offset was being applied twice.
+
+### D-049 · Scan Mode is an honest self-inspection
+
+- **Registry:** `content/scanRegistry.ts` describes 15 components (name, purpose, stack, data source), checked against the code. Elements opt in with `data-scan`.
+- **Live data:** the Ranked cards' annotations read the real LIVE / CACHED result and sync time from the page.
+- **Perf HUD:** live FPS, draw calls, triangles, JS heap, LCP / CLS / INP (via `web-vitals`, started on idle) and the active tier. Fields a browser can't measure say "n/a"; nothing is estimated.
+- **World:** a depth-Laplacian edge pass draws cyan → violet silhouettes behind a wave from the pointer (tiers with post-processing), and a CSS 30% desaturation (all tiers).
+- **Triggers:** hold F (desktop), the HUD button, the mobile FAB, or `/?scan=1` for a sticky scan. The pre-paint script reads and strips `?scan=1` before the App Router initialises; stripping it later raced Next's own URL handling. The "How this site is built" link in the footer and in Recruiter Mode uses `/?scan=1`.
+- **Cards:** placed beside their element when there is room, so they never hide what they describe. Cards and the perf panel are opaque, without backdrop blur, and re-render only when the layout changes.
+
+### D-050 · Photo Mode details
+
+Desktop only (fine pointer), and only while the world is live. **P**, the HUD button, ⌘K or the Konami code (which also unlocks _Old School_) enter it; Esc, P or Exit leave it.
+
+- **Camera:** orbits the current waypoint. Drag rotates, the wheel zooms within 0.45–1.8× of the starting distance, and it drifts slowly when idle.
+- **Controls:** time-of-day slider (overrides theme and night bias) and depth-of-field focus on the orbit target (tiers with post-processing).
+- **Capture:** grabs the next composed frame, adds a small `WAYPOINT · SIDDHANTH` watermark and downloads a PNG. The grab is mounted for that single frame only, because a positive-priority `useFrame` takes over rendering; on Low (no composer) it renders the frame itself.
+- **Esc** is consumed by Photo / Scan in the capture phase, so it never also opens Settings.
+
+### D-051 · Sound is not built yet
+
+The brief lists sound in Phase 5, but the Phase 5 request named only the simulations, Scan Mode and Photo Mode, and the audio-source question (§19 Q12) is still open. No sound control appears until audio exists (D-037).
+
+### D-052 · E2E timing in software rendering
+
+CI's headless Chromium renders WebGL and backdrop blur on the CPU (SwiftShader) across parallel workers. Global `expect` timeout is 10s. The two tests that run the world in software use small viewports so they don't starve other workers. The suite passed 414/414 across three runs at 2× repetition.

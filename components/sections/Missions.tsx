@@ -20,7 +20,10 @@ function Visual({ m, prefix }: { m: Mission; prefix: string }) {
       <p className="type-label text-text-muted mb-4">
         {m.codename} · {m.title}
       </p>
-      {visualFor[m.slug]?.(prefix)}
+      {/* The motion layer replaces this diagram with the playable simulation (components/sims). */}
+      <div data-sim={m.slug}>
+        <div className="sim-static">{visualFor[m.slug]?.(prefix)}</div>
+      </div>
     </div>
   );
 }

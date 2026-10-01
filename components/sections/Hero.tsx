@@ -39,6 +39,7 @@ export function Hero() {
           <StatusChip text={profile.availability.headline} className="mb-6" />
         </div>
         <h1
+          data-scan="hero"
           id="origin-title"
           className="type-display-xl"
           data-intro-item=""

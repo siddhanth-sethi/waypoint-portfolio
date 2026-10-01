@@ -35,6 +35,12 @@ export const world = {
   override: null as number | null,
   /** Which attunement card is hovered in the Character section (lights its sigil stone). */
   attune: null as string | null,
+  /** Photo Mode (lib/photo.ts): orbit camera, time-of-day override, depth-of-field focus. */
+  photo: { on: false, day: null as number | null, focus: false },
+  /** What Photo Mode orbits and focuses on. */
+  focusTarget: new Vector3(),
+  /** Scan Mode (lib/scan.ts): wave origin in CSS pixels and start time (performance.now). */
+  scan: { on: false, x: 0, y: 0, since: 0 },
 };
 
 /** Brand accents for world objects, in the palette's families (brief §6.2). */

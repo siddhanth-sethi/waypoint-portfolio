@@ -19,7 +19,7 @@ export function OffDuty({ waypoint }: { waypoint: Waypoint }) {
         ) : undefined
       }
     >
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-scan="game-covers">
         {games.map((g, i) => (
           <li key={g.name}>
             <ChamferCard className="flex h-full flex-col overflow-hidden" cut={14}>

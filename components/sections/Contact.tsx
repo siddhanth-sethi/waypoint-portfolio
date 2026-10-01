@@ -32,7 +32,10 @@ export function Contact({ waypoint }: { waypoint: Waypoint }) {
         <ChamferButton href={`mailto:${profile.email}`} label="Open mail" arrow="up-right" />
       </div>
 
-      <ul className="border-line-strong type-label mt-16 grid grid-cols-2 border-y sm:flex sm:justify-between">
+      <ul
+        data-scan="contact"
+        className="border-line-strong type-label mt-16 grid grid-cols-2 border-y sm:flex sm:justify-between"
+      >
         {links.map((l) => (
           <li key={l.label}>
             <a
@@ -86,6 +89,9 @@ export function Contact({ waypoint }: { waypoint: Waypoint }) {
           </span>
         )}
         {built && <span>{built}</span>}
+        <a href={contact.howBuilt.href} className="hover:text-text">
+          {contact.howBuilt.label} ↗
+        </a>
         {profile.sourceRepo.public && (
           <a href={profile.sourceRepo.url} className="hover:text-text">
             View source ↗

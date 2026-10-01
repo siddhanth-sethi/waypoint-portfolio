@@ -39,7 +39,9 @@ These are shown because a section would be empty without them. They are built on
 - [ ] ⚪ `[LOGSTREAM_LIVE]`: live demo URL (hidden if none)
 - [ ] 🟡 `[LOGSTREAM_METRIC_THROUGHPUT]`, `[LOGSTREAM_METRIC_LATENCY]`, `[LOGSTREAM_METRIC_3]`: real measurements (the metrics row is hidden until at least one exists)
 - [ ] ⚪ `[LOGSTREAM_YEAR]` / `[PROJECTS_YEAR]`: year built. Also confirm the status "Shipped".
-- [ ] 🟡 `[LOGSTREAM_PUBSUB]`: who publishes to Redis Pub/Sub, the API or the worker? The diagram currently draws it from the API.
+- [x] ✅ `[LOGSTREAM_PUBSUB]`: resolved from LogPort's source: the API publishes (`enqueueLog()` does LPUSH and PUBLISH per log). The diagram and simulation already draw it from the API.
+- [ ] 🟡 **BRPOP → LMPOP (Phase 5 correction, please confirm).** Your resume says "LPUSH/BRPOP", but LogPort's worker pops with `LMPOP … RIGHT COUNT 100` (falling back to pipelined RPOP on Redis < 7). The site now says LMPOP, to match the code. Update the resume, or tell me if another version of the project uses BRPOP.
+- [ ] ⚪ **Worker throughput is shown honestly.** The simulation uses LogPort's real defaults (batch 100, poll 500ms), so one worker drains up to ~200 logs/s. If you run several workers or other settings in practice, say so and the slider and note will match.
 - [ ] ⚪ `[LOGSTREAM_MEDIA]`: screenshots or a recording of the real dashboard
 - [ ] ⚪ `[LOGSTREAM_PROBLEM]`, `[LOGSTREAM_RESULTS]`, `[LOGSTREAM_NEXT]`: case-study sections (hidden until written)
 
@@ -49,7 +51,7 @@ These are shown because a section would be empty without them. They are built on
 - [x] ✅ API: `custom_stl::graph<T, Weight = int, bool IsDirected = false>`, algorithms as free functions such as `dijkstra(g, src, dest) → {cost, path}`
 - [x] ✅ The 12 algorithms: bfs, dfs, dijkstra, dijkstra_naive, bellman_ford, a_star, floyd_warshall, kruskal_mst, kahn_topo_sort, kosaraju_scc, tarjan_scc, cyclePresent
 - [x] ✅ Tests: 46 `run_test` cases in CI (resume says "45+"; the site says 46, per the repo)
-- [ ] 🟡 `[GRAPHSTL_TS_PART]`: the resume lists TypeScript, but the repo is C++ only. Is there a separate visualizer or site? Until answered, TypeScript is left out of GraphSTL's stack chips.
+- [ ] 🟡 `[GRAPHSTL_TS_PART]`: the resume lists TypeScript, but the library is C++ only. Lead: `Projects/C++/Graph-STL/GraphSTL/vsCode-extension` (a VS Code extension, usually TypeScript). Is that the TypeScript part, and is it public? Until answered, TypeScript is left out of GraphSTL's stack chips.
 - [ ] ⚪ `[GRAPHSTL_LIVE]`, `[GRAPHSTL_PROBLEM]`, `[GRAPHSTL_RESULTS]`, `[GRAPHSTL_NEXT]`
 
 **Case studies (`/work/[slug]`)**
@@ -113,7 +115,7 @@ These are shown because a section would be empty without them. They are built on
 
 ## 12. Sound (Q12)
 
-- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** no sound toggle until audio exists.
+- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** no sound toggle until audio exists. Phase 5 deliberately skipped sound (not in the Phase 5 request, and this question is still open).
 
 ## 13. Off-Duty (Q13)
 

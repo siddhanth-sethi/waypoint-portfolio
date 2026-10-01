@@ -9,7 +9,7 @@ import { Section } from "./Section";
 export function Journey({ waypoint }: { waypoint: Waypoint }) {
   return (
     <Section waypoint={waypoint}>
-      <ol className="relative ml-2 lg:ml-0">
+      <ol className="relative ml-2 lg:ml-0" data-scan="journey">
         <span
           aria-hidden="true"
           data-route=""

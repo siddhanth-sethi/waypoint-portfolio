@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { overlays } from "@/content/overlays";
 import { score } from "@/lib/search";
+import { setPhoto } from "@/lib/photo";
+import { getScan, setScan } from "@/lib/scan";
 import { actions } from "@/lib/store";
 import { setThemeMode, useTheme } from "@/lib/theme";
 import type { Overlay as OverlayId } from "@/lib/bus";
@@ -103,6 +105,30 @@ export function CommandPalette({ data, onClose, onTravel, onOpen }: Props) {
       },
       { id: "x-email", group: "action", label: a.copyEmail, hint: data.email, run: copy },
       { id: "x-recruiter", group: "action", label: a.recruiter, run: () => go("/?mode=recruiter") },
+      {
+        id: "x-scan",
+        group: "action",
+        label: a.scan,
+        keys: "F",
+        run: () => {
+          onClose();
+          setScan(!getScan().on);
+        },
+      },
+      ...(document.documentElement.dataset.world === "live" && matchMedia("(pointer: fine)").matches
+        ? [
+            {
+              id: "x-photo",
+              group: "action" as const,
+              label: a.photo,
+              keys: "P",
+              run: () => {
+                onClose();
+                setPhoto(true);
+              },
+            },
+          ]
+        : []),
     ];
   }, [data, theme, onClose, onTravel, onOpen, router]);
 

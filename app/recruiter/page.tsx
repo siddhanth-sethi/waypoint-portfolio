@@ -6,6 +6,7 @@ import { ChamferButton } from "@/components/hud/ChamferButton";
 import { StatusChip } from "@/components/hud/StatusChip";
 import { certifications } from "@/content/journey";
 import { loadout } from "@/content/loadout";
+import { contact } from "@/content/contact";
 import { profile } from "@/content/profile";
 import { legacy } from "@/content/ranked";
 import { journey, missions, writing } from "@/lib/content";
@@ -205,6 +206,11 @@ export default async function Recruiter() {
             </a>
           </p>
         </section>
+        <p className="type-label text-text-muted">
+          <a href={contact.howBuilt.href} className="hover:text-text">
+            {contact.howBuilt.label} ↗
+          </a>
+        </p>
       </div>
     </Frame>
   );

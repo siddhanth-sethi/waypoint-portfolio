@@ -54,7 +54,11 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
         <div className="chamfer mt-12 p-6 [--cut:16px] lg:p-8">
           <span aria-hidden="true" className="chamfer-bg bg-bg-elev" />
-          {m.slug === "logstream" ? <LogStreamDiagram /> : <GraphDiagram />}
+          <div data-sim={m.slug}>
+            <div className="sim-static">
+              {m.slug === "logstream" ? <LogStreamDiagram /> : <GraphDiagram />}
+            </div>
+          </div>
         </div>
 
         <Block title="Problem">

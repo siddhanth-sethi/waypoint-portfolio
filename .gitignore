@@ -50,3 +50,4 @@ next-env.d.ts
 
 # checkpoint screenshots (shared for review, not shipped)
 /checkpoints/
+checkpoints/

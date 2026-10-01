@@ -16,7 +16,7 @@ type Box = {
 const boxes: Box[] = [
   { id: "clients", x: 20, y: 150, w: 110, label: "Clients", sub: "batched writes" },
   { id: "api", x: 165, y: 130, w: 170, label: "Fastify API", sub: "JWT | API key · rate limit" },
-  { id: "queue", x: 360, y: 150, w: 120, label: "Redis list", sub: "LPUSH / BRPOP" },
+  { id: "queue", x: 360, y: 150, w: 120, label: "Redis list", sub: "LPUSH / LMPOP" },
   { id: "worker", x: 520, y: 150, w: 110, label: "Worker", sub: "batch · backoff" },
   { id: "ch", x: 670, y: 150, w: 120, label: "ClickHouse", sub: "persisted" },
   { id: "dlq", x: 520, y: 270, w: 130, label: "DLQ", sub: "retries exhausted", tone: "fail" },

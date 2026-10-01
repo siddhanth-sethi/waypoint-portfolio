@@ -16,7 +16,7 @@ export const missions: z.input<typeof mission>[] = [
     objective:
       "Take in logs at high volume without losing them when a downstream dependency fails, and show them live as they arrive.",
     objectives: [
-      "High-throughput ingestion: a Fastify REST API accepts batched writes and queues them in Redis with LPUSH/BRPOP; a separate background worker persists to ClickHouse with batched inserts.",
+      "High-throughput ingestion: a Fastify REST API accepts batched writes and queues them in Redis with LPUSH and batched LMPOP; a separate background worker persists to ClickHouse with batched inserts.",
       "Fault tolerance: exponential backoff on failed inserts and a dead-letter queue so nothing is silently dropped.",
       "Live and secured: Redis Pub/Sub → WebSocket streaming with auto-reconnect and pause/resume; JWT and API-key auth with a Redis sorted-set rate limiter per key and endpoint across instances.",
     ],
@@ -31,7 +31,7 @@ export const missions: z.input<typeof mission>[] = [
         name: "Fastify API",
         role: "Authenticates with JWT or API key, rate-limits per key and endpoint",
       },
-      { name: "Redis list", role: "Durable queue between ingestion and storage (LPUSH / BRPOP)" },
+      { name: "Redis list", role: "Durable queue between ingestion and storage (LPUSH / LMPOP)" },
       { name: "Worker", role: "Drains the queue in batches; exponential backoff on failure" },
       { name: "ClickHouse", role: "Columnar store for the persisted logs" },
       { name: "Dead-letter queue", role: "Holds batches that exhausted their retries" },

@@ -8,7 +8,7 @@ export function WordFill({ text, className = "", as = "p" }: Props) {
   const Tag = as as "div"; // see lib/tags.ts
   const words = text.split(" ");
   return (
-    <Tag className={className} data-wordfill="">
+    <Tag className={className} data-wordfill="" data-scan="statement">
       <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <span key={i} data-word="" aria-hidden="true">
