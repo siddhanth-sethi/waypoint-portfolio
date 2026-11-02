@@ -23,22 +23,18 @@ const keys: (keyof WorldColors)[] = [
 ];
 
 export const world = {
-  /** Spline parameter in waypoint units. */
+  /** Spline parameter in section units. */
   u: 0,
-  /** 0 = night, 1 = day, after the waypoint's night bias. */
+  /** 0 = night, 1 = day, after the section's night bias. */
   day: 0,
   time: 0,
   tier: "high" as LiveTier,
   sunDir: new Vector3(-0.6, 0.4, -0.75).normalize(),
   colors: Object.fromEntries(keys.map((k) => [k, new Color()])) as ColorSet,
-  /** Set by tooling (posters, Scan Mode later): pin the camera to a waypoint index. */
+  /** Set by tooling (posters): pin the camera to a section index. */
   override: null as number | null,
-  /** Which attunement card is hovered in the Character section (lights its sigil stone). */
-  attune: null as string | null,
-  /** Photo Mode (lib/photo.ts): orbit camera, time-of-day override, depth-of-field focus. */
-  photo: { on: false, day: null as number | null, focus: false },
-  /** What Photo Mode orbits and focuses on. */
-  focusTarget: new Vector3(),
+  /** Which discipline card is hovered in About (lights its sigil stone). */
+  discipline: null as string | null,
   /** Scan Mode (lib/scan.ts): wave origin in CSS pixels and start time (performance.now). */
   scan: { on: false, x: 0, y: 0, since: 0 },
 };

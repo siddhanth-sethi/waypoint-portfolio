@@ -18,25 +18,13 @@ const TOD_SECONDS = 1.6;
 const FOG = 0.0065;
 
 export function Director({ ids }: { ids: string[] }) {
-  const { camera, scene, gl } = useThree();
+  const { camera, scene } = useThree();
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
   const anchors = useRef<number[]>(ids.map((_, i) => i * 1000));
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const tod = useRef({ from: 0, to: 0, start: -10, value: 0 });
   const lastDay = useRef(-1);
-  // Photo Mode orbit, in spherical coordinates around the waypoint being looked at.
-  const orbit = useRef({
-    active: false,
-    theta: 0,
-    phi: 1,
-    r: 20,
-    r0: 20,
-    drag: false,
-    idleAt: 0,
-    x: 0,
-    y: 0,
-  });
 
   const { pos, look, posP, lookP, nights, fogs } = useMemo(() => {
     const s = ids.map((id) => shots[id]);
@@ -89,41 +77,9 @@ export function Director({ ids }: { ids: string[] }) {
     });
     mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
-    // Photo Mode and Scan Mode state arrive as window events from the motion layer.
-    const onPhoto = (e: Event) => Object.assign(world.photo, (e as CustomEvent).detail);
+    // Scan Mode state arrives as a window event from the motion layer.
     const onScan = (e: Event) => Object.assign(world.scan, (e as CustomEvent).detail);
-    addEventListener("waypoint:photo", onPhoto);
-    addEventListener("waypoint:photo-set", onPhoto);
     addEventListener("waypoint:scan", onScan);
-
-    const el = gl.domElement;
-    const o = orbit.current;
-    const down = (e: PointerEvent) => {
-      if (!world.photo.on) return;
-      o.drag = true;
-      o.x = e.clientX;
-      o.y = e.clientY;
-      el.setPointerCapture(e.pointerId);
-    };
-    const drag = (e: PointerEvent) => {
-      if (!o.drag) return;
-      o.theta -= (e.clientX - o.x) * 0.005;
-      o.phi = Math.min(1.35, Math.max(0.25, o.phi - (e.clientY - o.y) * 0.004));
-      o.x = e.clientX;
-      o.y = e.clientY;
-      o.idleAt = performance.now();
-    };
-    const up = () => (o.drag = false);
-    const wheel = (e: WheelEvent) => {
-      if (!world.photo.on) return;
-      e.preventDefault();
-      o.r = Math.min(o.r0 * 1.8, Math.max(o.r0 * 0.45, o.r * Math.exp(e.deltaY * 0.001)));
-      o.idleAt = performance.now();
-    };
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", drag);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("wheel", wheel, { passive: false });
 
     const fine = matchMedia("(pointer: fine)").matches;
     const onMove = (e: PointerEvent) => {
@@ -135,15 +91,9 @@ export function Director({ ids }: { ids: string[] }) {
       ro.disconnect();
       mo.disconnect();
       removeEventListener("pointermove", onMove);
-      removeEventListener("waypoint:photo", onPhoto);
-      removeEventListener("waypoint:photo-set", onPhoto);
       removeEventListener("waypoint:scan", onScan);
-      el.removeEventListener("pointerdown", down);
-      el.removeEventListener("pointermove", drag);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("wheel", wheel);
     };
-  }, [ids, scene, gl]);
+  }, [ids, scene]);
 
   const at = useMemo(() => new Vector3(), []);
   const tmp = useMemo(() => new Vector3(), []);
@@ -174,36 +124,13 @@ export function Director({ ids }: { ids: string[] }) {
     camera.position.addScaledVector(right, p.x * 0.6);
     camera.position.y += -p.y * 0.35 + Math.sin(t * 0.25) * 0.12;
 
-    // ── Photo Mode: orbit the current waypoint (drag to rotate, wheel to zoom, slow drift when idle) ─
-    const o = orbit.current;
-    if (world.photo.on) {
-      if (!o.active) {
-        o.active = true;
-        world.focusTarget.copy(at);
-        tmp.subVectors(camera.position, at);
-        o.r = o.r0 = tmp.length();
-        o.theta = Math.atan2(tmp.x, tmp.z);
-        o.phi = Math.acos(Math.min(1, Math.max(-1, tmp.y / o.r)));
-        o.idleAt = 0;
-      }
-      if (!o.drag && performance.now() - o.idleAt > 2500) o.theta += dt * 0.05;
-      at.copy(world.focusTarget);
-      camera.position.set(
-        at.x + o.r * Math.sin(o.phi) * Math.sin(o.theta),
-        at.y + o.r * Math.cos(o.phi),
-        at.z + o.r * Math.sin(o.phi) * Math.cos(o.theta),
-      );
-    } else o.active = false;
     camera.lookAt(at);
 
-    // ── Time of day: theme (animated through blue hour) × the waypoint's night bias ──────────
+    // ── Time of day: theme (animated through blue hour) × the section's night bias ───────────
     const c = tod.current;
     const s = Math.min(1, (performance.now() / 1000 - c.start) / TOD_SECONDS);
     c.value = c.from + (c.to - c.from) * inOut(s);
-    const day =
-      world.photo.on && world.photo.day !== null
-        ? world.photo.day
-        : c.value * (1 - valueAt(world.u, nights));
+    const day = c.value * (1 - valueAt(world.u, nights));
     world.day = day;
     if (Math.abs(day - lastDay.current) > 0.002) {
       lastDay.current = day;

@@ -1,4 +1,4 @@
-// overlays — copy for the motion layer: Map, Settings, command palette, hints (brief §9.2, §9.5, §9.6).
+// overlays — copy for the motion layer: Map, Settings, command palette, Scan Mode, boot (brief §9).
 // Kept separate from the section content so the lazy chunk pulls in only these strings.
 
 export const overlays = {
@@ -8,19 +8,13 @@ export const overlays = {
     steps: [
       { id: "type", label: "loading type" },
       { id: "interface", label: "loading interface" },
-      { id: "ranked", label: "syncing ranked data" },
       { id: "motion", label: "arming motion layer" },
     ],
     skip: "Press any key to skip",
   },
-  controlsHint: {
-    title: "Controls",
-    description: "M map · ⌘K search · hold F scan · P photo · R resume · Esc settings",
-  },
   scan: {
-    button: "Scan",
-    key: "Hold F",
     fab: "Scan mode",
+    button: "Scan",
     exit: "Exit scan",
     hud: {
       title: "Perf",
@@ -35,32 +29,16 @@ export const overlays = {
       na: "n/a",
       off: "Off",
     },
-    live: "LIVE",
-    cached: "CACHED",
-  },
-  photo: {
-    button: "Photo",
-    key: "P",
-    title: "Photo mode",
-    hint: "Drag to orbit · scroll to zoom",
-    time: "Time of day",
-    focus: "Focus",
-    capture: "Capture",
-    exit: "Exit",
-    saved: "Photo saved",
-    watermark: "WAYPOINT · siddhanth",
   },
   map: {
-    title: "Waypoint map",
-    explored: "Explored",
-    footer: "Choose a waypoint to fast travel",
+    title: "Site map",
+    footer: "Choose a section to jump to",
     footerKey: "M to toggle",
-    visited: "visited",
     here: "you are here",
   },
   settings: {
     title: "Settings",
-    tabs: { display: "Display", motion: "Motion", progress: "Progress" },
+    tabs: { display: "Display", motion: "Motion" },
     graphics: {
       legend: "Graphics",
       options: {
@@ -71,7 +49,7 @@ export const overlays = {
         low: "Low",
         off: "Off",
       },
-      note: "Auto picks a tier for your GPU and steps down if the frame rate drops. Off shows still images.",
+      note: "Auto picks a quality level for your GPU and steps down if the frame rate drops. Off shows still images.",
       active: "Running",
       loading: "Loading",
       stills: "Still images",
@@ -84,13 +62,13 @@ export const overlays = {
       note: "Real time follows IST: day from 06:00 to 18:00.",
     },
     hud: {
-      legend: "HUD opacity",
-      note: "Dims the frame chrome. Content always stays at full contrast.",
+      legend: "Frame opacity",
+      note: "Dims the frame around the page. Content always stays at full contrast.",
     },
     recruiter: {
       legend: "Recruiter mode",
       action: "Switch to recruiter mode",
-      note: "A one-page dossier with minimal motion.",
+      note: "A one-page summary with minimal motion.",
     },
     motion: {
       legend: "Motion",
@@ -99,33 +77,23 @@ export const overlays = {
       system: "Following your system setting.",
       saved: "Saved on this device.",
     },
-    achievements: { legend: "Achievements", locked: "Locked", unlocked: "Unlocked" },
-    explored: "Waypoints explored",
-    reset: {
-      action: "Reset progress",
-      confirm: "Confirm reset",
-      note: "Clears visited waypoints and achievements.",
-      done: "Progress reset",
-    },
   },
   palette: {
     title: "Command palette",
-    placeholder: "Search waypoints, missions, actions…",
+    placeholder: "Search sections, projects, actions…",
     empty: "No matches.",
-    groups: { waypoint: "Waypoint", mission: "Mission", writing: "Writing", action: "Action" },
+    groups: { section: "Section", project: "Project", writing: "Writing", action: "Action" },
     goTo: "Go to",
     caseStudy: "case study",
     actions: {
-      map: "Open waypoint map",
+      map: "Open site map",
       settings: "Open settings",
       day: "Switch to day",
       night: "Switch to night",
       recruiter: "Recruiter mode",
       resume: "View resume as a page",
-      commission: "Start a commission",
       copyEmail: "Copy email address",
       scan: "Toggle scan mode",
-      photo: "Enter photo mode",
     },
     copied: "Copied to clipboard",
     copyFailed: "Couldn't copy",

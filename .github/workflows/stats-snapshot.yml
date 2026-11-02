@@ -1,7 +1,7 @@
 name: Stats snapshot
 
-# Refreshes content/stats.snapshot.json, the honest fallback the Ranked section shows (labelled
-# CACHED) when LeetCode or GitHub is unreachable at request time (brief §10.04).
+# Refreshes content/stats.snapshot.json, the honest fallback for the LeetCode numbers in About, Skills,
+# Recruiter Mode and /resume when LeetCode is unreachable at request time.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -21,14 +21,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run stats:snapshot
-        env:
-          GITHUB_TOKEN: ${{ secrets.STATS_GITHUB_TOKEN }}
       - name: Commit if the numbers changed
         run: |
           git diff --quiet content/stats.snapshot.json && exit 0
           # syncedAt always changes; only commit when a stat moved.
           if git diff -U0 content/stats.snapshot.json | grep -E '^[+-] ' | grep -vq '"syncedAt"'; then
-            git config user.name "waypoint-bot"
+            git config user.name "stats-bot"
             git config user.email "actions@users.noreply.github.com"
             git commit -am "chore(stats): refresh snapshot"
             git push

@@ -1,19 +1,29 @@
-// SimMounts — swaps each server-rendered architecture diagram ([data-sim]) for its playable simulation
-// once it nears the viewport. The diagram stays as the no-JS and Recruiter Mode version; the simulation
-// chunks load only on demand, never in the initial bundle.
+// SimMounts — swaps each server-rendered architecture diagram ([data-sim]) for its playable simulation.
+// Offscreen diagrams swap automatically as they near the viewport. A diagram already on screen (e.g. at
+// the top of a case study) gets a "Run simulation" button instead, so the page never shifts under a
+// reader without their input (CLS budget, D-054); its chunk is prefetched so the swap is immediate.
+// The diagram stays as the no-JS and Recruiter Mode version.
 "use client";
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { simRun } from "@/content/sims";
 
-const sims = {
-  logstream: lazy(() => import("./LogStreamSim")),
-  graphstl: lazy(() => import("./GraphSTLSim")),
+const loaders = {
+  logport: () => import("./LogPortSim"),
+  graphstl: () => import("./GraphSTLSim"),
 };
+const sims = { logport: lazy(loaders.logport), graphstl: lazy(loaders.graphstl) };
 type Kind = keyof typeof sims;
+type Mount = { host: HTMLElement; kind: Kind; id: number; live: boolean };
+
+const onScreen = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < innerHeight;
+};
 
 export function SimMounts() {
-  const [mounts, setMounts] = useState<{ host: HTMLElement; kind: Kind; id: number }[]>([]);
+  const [mounts, setMounts] = useState<Mount[]>([]);
 
   useEffect(() => {
     let id = 0;
@@ -25,10 +35,12 @@ export function SimMounts() {
           io.unobserve(el);
           const kind = el.dataset.sim as Kind;
           if (!(kind in sims)) continue;
+          const live = !onScreen(el);
+          if (!live) void loaders[kind]();
           const host = document.createElement("div");
           host.className = "sim-host";
           el.append(host);
-          setMounts((m) => [...m, { host, kind, id: id++ }]);
+          setMounts((m) => [...m, { host, kind, id: id++, live }]);
         }
       },
       { rootMargin: "300px 0px" },
@@ -37,12 +49,25 @@ export function SimMounts() {
     return () => io.disconnect();
   }, []);
 
-  return mounts.map(({ host, kind, id }) => {
+  const start = (id: number) =>
+    setMounts((m) => m.map((x) => (x.id === id ? { ...x, live: true } : x)));
+
+  return mounts.map(({ host, kind, id, live }) => {
     const Sim = sims[kind];
     return createPortal(
-      <Suspense fallback={null}>
-        <Sim />
-      </Suspense>,
+      live ? (
+        <Suspense fallback={null}>
+          <Sim />
+        </Suspense>
+      ) : (
+        <button
+          type="button"
+          onClick={() => start(id)}
+          className="sim-run chamfer type-label text-bg cursor-pointer"
+        >
+          <span aria-hidden="true" className="chamfer-bg bg-text" />▶ {simRun}
+        </button>
+      ),
       host,
       String(id),
     );

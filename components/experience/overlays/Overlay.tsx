@@ -46,7 +46,7 @@ export function Overlay({ title, onClose, children, size = "panel", labelledBy }
     el.addEventListener("keydown", onKey);
     return () => {
       el.removeEventListener("keydown", onKey);
-      // Return focus to the opener, unless an action (fast travel) already moved it elsewhere.
+      // Return focus to the opener, unless an action (a section jump) already moved it elsewhere.
       const now = document.activeElement;
       if (!now || now === document.body || el.contains(now)) opener?.focus?.();
     };

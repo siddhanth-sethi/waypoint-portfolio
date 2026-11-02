@@ -1,7 +1,5 @@
 // StaticVista — procedural blue-hour backdrop + wireframe crystal. Stand-in for the WebGL world (Phase 4)
 // and the look of the no-WebGL fallback. Original geometry; no textures, no game assets.
-import { hero } from "@/content/hero";
-
 export function StaticVista({ scrim = true }: { scrim?: boolean }) {
   return (
     <div
@@ -100,28 +98,6 @@ function Crystal() {
         {girdle.map((p, i) => (
           <path key={i} d={`M${top} L${p} L${bottom}`} strokeOpacity={i < 3 ? 0.18 : 0.4} />
         ))}
-      </g>
-      {/* Leader line + label (IGLOO), desktop only: from the girdle up and out to the right. */}
-      <g className="hidden lg:inline" stroke="var(--text-muted)" fill="none">
-        <path
-          d="M398 262 L452 150 H590"
-          strokeWidth="1"
-          className="leader-draw"
-          strokeDasharray="260"
-          strokeDashoffset="260"
-        />
-        <path d="M394 262h8M398 258v8" strokeWidth="1" />
-      </g>
-      <g
-        className="hidden lg:inline"
-        style={{ font: "500 11px var(--font-geist-mono)", letterSpacing: "0.08em" }}
-      >
-        <text x="462" y="140" fill="var(--text)">
-          {hero.origin.label.toUpperCase()}
-        </text>
-        <text x="462" y="172" fill="var(--text-muted)">
-          {hero.origin.coords.join(" ")}
-        </text>
       </g>
       {/* Plinth */}
       <g stroke="var(--text)" strokeOpacity=".35" fill="none">

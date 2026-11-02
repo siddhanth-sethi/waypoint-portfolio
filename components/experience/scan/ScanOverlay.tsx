@@ -1,4 +1,4 @@
-// ScanOverlay — inspired by an AR scanner in games, but drawn in the HUD's own language: a radial wave from
+// ScanOverlay — inspired by an AR scanner, drawn in the frame's own language: a radial wave from
 // the pointer, [ ] brackets on every registered component in view, leader lines to glass annotation cards,
 // and a live perf readout (brief §9.4). The page inspects itself: names, stacks and data sources come from
 // content/scanRegistry.ts; numbers are measured live. Loaded on first scan.
@@ -15,20 +15,6 @@ type Stats = { fps: number; calls: number; triangles: number; tier: string };
 
 const CARD_W = 260;
 const t = overlays.scan;
-
-function ago(iso: string) {
-  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-  return m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`;
-}
-
-/** Fills {live} / {synced} from the Ranked section's real sync result. */
-function fillData(template?: string) {
-  if (!template) return undefined;
-  const el = document.querySelector<HTMLElement>("[data-stats]");
-  return template
-    .replace("{live}", el?.dataset.stats === "live" ? t.live : t.cached)
-    .replace("{synced}", el?.dataset.synced ? ago(el.dataset.synced) : "—");
-}
 
 function layout(): Note[] {
   const vw = innerWidth;
@@ -67,7 +53,7 @@ function layout(): Note[] {
           : Math.min(vw - w - 24, Math.max(rect.right - w - 16, rect.left + 16));
     const y = Math.max(floor, Math.min(vh - 170, Math.max(rect.top + 16, 96)));
     floor = y + 132;
-    return { key, rect, card: { x, y }, data: fillData(scanRegistry[key].data) };
+    return { key, rect, card: { x, y }, data: scanRegistry[key].data };
   });
 }
 

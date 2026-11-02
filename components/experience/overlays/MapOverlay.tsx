@@ -1,10 +1,10 @@
-// MapOverlay — Waypoint Map & Fast Travel (brief §9.5): a stylized, procedural top-down map with contour
-// lines. Visited waypoints are lit, unvisited hollow; EXPLORED n/N; choosing one closes the map and flies
+// MapOverlay — the site map (brief §9.5): a stylized, procedural top-down map with contour lines, one
+// marker per section and "you are here" on the current one; choosing one closes the map and scrolls
 // there. On mobile this is the main navigation.
 "use client";
 
 import { overlays } from "@/content/overlays";
-import type { WaypointNav } from "../types";
+import type { SectionNav } from "../types";
 import { Overlay, OverlayHead } from "./Overlay";
 
 // Deterministic contour rings: wobbly closed curves around three "peaks".
@@ -28,56 +28,44 @@ const peaks = [
   { x: 520, y: 140, rings: 4, seed: 4.1 },
 ];
 
-/** Waypoints sit along a gentle S-curve route across the island. */
+/** Sections sit along a gentle S-curve route across the map. */
 function place(i: number, n: number) {
   const t = n <= 1 ? 0.5 : i / (n - 1);
   return { x: 90 + t * 820, y: 250 + Math.sin(t * Math.PI * 1.6 + 0.4) * 150 };
 }
 
-/** Lit = visited, hollow = not yet; an ice ring marks where you are. */
-function Glyph({
-  seen,
-  here,
-  className = "",
-}: {
-  seen: boolean;
-  here: boolean;
-  className?: string;
-}) {
+/** Filled with an ice ring where you are; hollow elsewhere. */
+function Glyph({ here, className = "" }: { here: boolean; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={`block size-3 rotate-45 border transition-colors ${
-        seen ? "bg-accent border-accent" : "border-text-muted bg-bg group-hover:border-text"
-      } ${here ? "ring-accent-3 ring-2 ring-offset-2 ring-offset-transparent" : ""} ${className}`}
+        here
+          ? "bg-accent border-accent ring-accent-3 ring-2 ring-offset-2 ring-offset-transparent"
+          : "border-text-muted bg-bg group-hover:border-text"
+      } ${className}`}
     />
   );
 }
 
 type Props = {
-  waypoints: WaypointNav[];
-  visited: string[];
+  sections: SectionNav[];
   current: string | null;
   onTravel: (id: string) => void;
   onClose: () => void;
 };
 
-export function MapOverlay({ waypoints, visited, current, onTravel, onClose }: Props) {
-  const pos = waypoints.map((_, i) => place(i, waypoints.length));
+export function MapOverlay({ sections, current, onTravel, onClose }: Props) {
+  const pos = sections.map((_, i) => place(i, sections.length));
   const route = pos.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ");
-  const explored = waypoints.filter((w) => visited.includes(w.id)).length;
-  const state = (id: string) => ({ seen: visited.includes(id), here: id === current });
-  const label = (w: WaypointNav, s: { seen: boolean; here: boolean }) =>
-    `${w.label}, ${pad(w.index)}${s.seen ? `, ${t.visited}` : ""}${s.here ? `, ${t.here}` : ""}`;
+  const state = (id: string) => ({ here: id === current });
+  const label = (w: SectionNav, s: { here: boolean }) =>
+    `${w.label}, ${pad(w.index)}${s.here ? `, ${t.here}` : ""}`;
 
   return (
     <Overlay title={t.title} onClose={onClose} size="full" labelledBy="map-title">
       <div className="flex h-full flex-col">
-        <OverlayHead id="map-title" label={t.title} onClose={onClose}>
-          <span aria-live="polite">
-            {t.explored} {explored}/{waypoints.length}
-          </span>
-        </OverlayHead>
+        <OverlayHead id="map-title" label={t.title} onClose={onClose} />
         {/* Wide screens: the contour map. */}
         <div className="relative hidden min-h-0 flex-1 overflow-auto md:flex md:items-center">
           <div className="relative mx-auto aspect-[1000/520] w-full max-w-6xl">
@@ -106,7 +94,7 @@ export function MapOverlay({ waypoints, visited, current, onTravel, onClose }: P
               />
             </svg>
             <ol className="absolute inset-0">
-              {waypoints.map((w, i) => {
+              {sections.map((w, i) => {
                 const p = pos[i];
                 const s = state(w.id);
                 return (
@@ -125,7 +113,7 @@ export function MapOverlay({ waypoints, visited, current, onTravel, onClose }: P
                       <span className="type-label text-text-muted group-hover:text-text group-focus-visible:text-text absolute top-full left-1/2 mt-1 -translate-x-1/2 text-center whitespace-nowrap">
                         {pad(w.index)}
                         <br />
-                        <span className={s.seen ? "text-text" : ""}>{w.label}</span>
+                        <span className={s.here ? "text-text" : ""}>{w.label}</span>
                       </span>
                     </button>
                   </li>
@@ -141,7 +129,7 @@ export function MapOverlay({ waypoints, visited, current, onTravel, onClose }: P
             aria-hidden="true"
             className="absolute top-11 bottom-11 left-[calc(1.25rem+22px)] w-px border-l border-dashed border-(--text-muted) opacity-50"
           />
-          {waypoints.map((w) => {
+          {sections.map((w) => {
             const s = state(w.id);
             return (
               <li key={w.id}>
@@ -156,7 +144,7 @@ export function MapOverlay({ waypoints, visited, current, onTravel, onClose }: P
                   </span>
                   <span className="type-label text-text-muted w-8">{pad(w.index)}</span>
                   <span
-                    className={`type-label group-hover:text-text ${s.seen ? "text-text" : "text-text-muted"}`}
+                    className={`type-label group-hover:text-text ${s.here ? "text-text" : "text-text-muted"}`}
                   >
                     {w.label}
                   </span>

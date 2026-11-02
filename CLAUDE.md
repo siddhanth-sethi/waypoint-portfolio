@@ -14,6 +14,7 @@ Before doing **any** work in this repo:
 - Every component starts with `// [Name] — inspired by [reference/vibe]`.
 - Components never hard-code copy; it lives in `/content`.
 - **Codeforces is removed from the site entirely** (DECISIONS D-012). This overrides every mention of it in the brief.
+- **R1 cleanup overrides the brief** (DECISIONS D-061–D-066). Five sections only: Hero, About, Work, Skills, Contact (Writing appears only once articles exist). No Ranked, Training, Journey, Commissions or Off-Duty; no achievements, toasts, Konami, Photo Mode, coordinates or game covers; no availability, freelance or commission copy; no gaming language in anything user-facing (`tests/e2e/smoke.spec.ts` enforces it). The LogStream project is **LogPort** (`/work/logport`).
 - `lib/color.test.ts` enforces the colour rules on `app/globals.css`. Extend it, never weaken it.
 
 ## HARD RULES (verbatim from PORTFOLIO_BRIEF.md §16)

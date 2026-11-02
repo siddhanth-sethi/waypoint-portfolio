@@ -1,4 +1,4 @@
-// Sigils — original geometric marks for the six Attunements, achievements and the rank tier. 24px grid, 1.5 stroke.
+// Sigils — original geometric marks for the five disciplines. 24px grid, 1.5 stroke.
 import type { SVGProps } from "react";
 
 type P = SVGProps<SVGSVGElement>;
@@ -56,36 +56,10 @@ export const SigilTransmission = (p: P) => (
   </svg>
 );
 
-/** PLAY · Gaming — a triangle with an orbit. */
-export const SigilPlay = (p: P) => (
-  <svg {...base(p)}>
-    <path d="M9.5 8v8l6.5-4Z" />
-    <ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)" />
-  </svg>
-);
-
-/** Achievement — a four-point star in a chamfered frame. */
-export const AchievementSigil = (p: P) => (
-  <svg {...base(p)}>
-    <path d="M6 2.5h15.5V18L18 21.5H2.5V6Z" />
-    <path d="M12 6.5 13.2 10.8 17.5 12 13.2 13.2 12 17.5 10.8 13.2 6.5 12 10.8 10.8Z" />
-  </svg>
-);
-
-/** Rank tier emblem (LeetCode "Knight") — nested chevrons; pale gold + ice. */
-export const RankEmblem = (p: P) => (
-  <svg {...base({ viewBox: "0 0 48 48", ...p })}>
-    <path d="M24 3 43 14v20L24 45 5 34V14Z" className="text-gold" stroke="currentColor" />
-    <path d="M14 20l10 6 10-6M14 27l10 6 10-6" className="text-accent-3" stroke="currentColor" />
-    <path d="M24 9v8" className="text-gold" stroke="currentColor" />
-  </svg>
-);
-
-export const attunementSigils = {
+export const disciplineSigils = {
   direction: SigilDirection,
   structure: SigilStructure,
   form: SigilForm,
   record: SigilRecord,
   transmission: SigilTransmission,
-  play: SigilPlay,
 } as const;

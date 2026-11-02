@@ -7,14 +7,13 @@ import { ChamferButton } from "@/components/hud/ChamferButton";
 import { ChamferCard } from "@/components/hud/ChamferCard";
 import { LeaderLine } from "@/components/hud/LeaderLine";
 import { SectionLabel } from "@/components/hud/SectionLabel";
-import { StatusChip } from "@/components/hud/StatusChip";
 import { WordFill } from "@/components/hud/WordFill";
-import { AchievementSigil, RankEmblem, attunementSigils } from "@/components/hud/Sigils";
-import { HollowDemo, OdometerDemo, ScrambleDemo, ToastDemo } from "@/components/lab/Demos";
+import { disciplineSigils } from "@/components/hud/Sigils";
+import { HollowDemo, OdometerDemo, ScrambleDemo } from "@/components/lab/Demos";
 import { ThemeToggle } from "@/components/frame/ThemeToggle";
+import { ui } from "@/content/ui";
 import { hero } from "@/content/hero";
-import { profile } from "@/content/profile";
-import { waypoints } from "@/lib/content";
+import { sections } from "@/lib/content";
 import { contrast } from "@/lib/contrast";
 import { dur, ease, spring, stagger } from "@/lib/motion";
 import { readTokens, themeSelectors } from "@/lib/tokens.server";
@@ -110,19 +109,18 @@ function Palette({ theme }: { theme: keyof typeof themeSelectors }) {
 }
 
 export default function LabPage() {
-  const missions = waypoints.find((w) => w.id === "missions")!;
-  const ranked = waypoints.find((w) => w.id === "ranked")!;
+  const work = sections.find((s) => s.id === "work")!;
 
   return (
     <Frame hint="Lab · design system v1">
       <header className="pb-10">
-        <p className="type-label text-text-muted">{"// Waypoint lab · Phase 1 · Checkpoint 1"}</p>
+        <p className="type-label text-text-muted">{"// Lab · design system"}</p>
         <h1 className="type-display-l mt-6">Design system</h1>
         <p className="text-text-muted mt-6 max-w-xl">
           Every token and primitive in one place. Switch the theme below; the whole page follows.
         </p>
         <div className="mt-8">
-          <ThemeToggle />
+          <ThemeToggle labels={ui.theme} />
         </div>
       </header>
 
@@ -160,13 +158,13 @@ export default function LabPage() {
         note="Fluid clamp(); display sizes never exceed the frame on narrow screens."
       >
         <div className="@container space-y-8">
-          <p className="type-display-l">Commissions</p>
+          <p className="type-display-l">Work</p>
           <p className="type-h2">Constellation Pathfinder</p>
-          <p className="type-h3">Mission briefing · LogStream</p>
+          <p className="type-h3">Case study · LogPort</p>
           <p className="max-w-2xl">
-            Body copy is Geist at 16→18px. It stays plain so the display face and the HUD can carry
-            the character, and it always sits on a solid or scrimmed surface, never directly on the
-            world.
+            Body copy is Geist at 16→18px. It stays plain so the display face and the mono labels
+            can carry the character, and it always sits on a solid or scrimmed surface, never
+            directly on the world.
           </p>
           <p className="type-label text-text-muted">Mono label · Geist Mono 11→12px · +0.08em</p>
         </div>
@@ -175,11 +173,11 @@ export default function LabPage() {
       <Block
         n={4}
         title="Section anatomy"
-        note="Index, coordinates, display heading with one hollow glyph."
+        note="Index, then a display heading with one hollow glyph."
       >
-        <SectionLabel waypoint={missions} />
+        <SectionLabel meta={work} />
         <div className="mt-6">
-          <HollowDemo text="Missions" hollow={3} />
+          <HollowDemo text="Work" hollow={1} />
         </div>
       </Block>
 
@@ -246,8 +244,8 @@ export default function LabPage() {
             labelAlign="right"
             label={
               <span className="flex flex-col">
-                <span>{hero.origin.label}</span>
-                <span className="text-text-muted">{hero.origin.coords.join(" ")}</span>
+                <span>LogPort · Redis list</span>
+                <span className="text-text-muted">LPUSH / LMPOP</span>
               </span>
             }
           />
@@ -264,8 +262,8 @@ export default function LabPage() {
             <p className="type-label text-text-muted mb-4">A · Scramble decode</p>
             <ScrambleDemo
               items={[
-                `■ ${ranked.index.toString().padStart(3, "0")} · Ranked`,
-                "Syncing ranked data",
+                `■ ${work.index.toString().padStart(3, "0")} · Work`,
+                "Loading interface",
                 "LeetCode Knight · Top 3%",
               ]}
             />
@@ -279,7 +277,7 @@ export default function LabPage() {
               values={[
                 { value: "1950+", label: "LeetCode contest rating" },
                 { value: "39,725", label: "JEE Main 2022 AIR" },
-                { value: "45+", label: "GraphSTL unit tests" },
+                { value: "46", label: "GraphSTL unit tests" },
               ]}
             />
           </div>
@@ -293,13 +291,9 @@ export default function LabPage() {
         </div>
       </Block>
 
-      <Block n={8} title="Toasts" note="Bottom-right, 3.2s. Gold sigil for achievements only.">
-        <ToastDemo />
-      </Block>
-
-      <Block n={9} title="Sigils & emblems" note="Original marks. 1.5px stroke on a 24px grid.">
+      <Block n={8} title="Sigils & emblem" note="Original marks. 1.5px stroke on a 24px grid.">
         <ul className="grid grid-cols-3 gap-6 sm:grid-cols-6">
-          {Object.entries(attunementSigils).map(([name, Sigil]) => (
+          {Object.entries(disciplineSigils).map(([name, Sigil]) => (
             <li key={name} className="flex flex-col items-start gap-3">
               <Sigil className="text-accent size-8" />
               <span className="type-label text-text-muted">{name}</span>
@@ -309,17 +303,8 @@ export default function LabPage() {
         <div className="mt-10 flex flex-wrap items-center gap-10">
           <div className="flex items-center gap-3">
             <Emblem className="text-text size-10" />
-            <span className="type-label text-text-muted">Waypoint emblem</span>
+            <span className="type-label text-text-muted">Site emblem</span>
           </div>
-          <div className="flex items-center gap-3">
-            <AchievementSigil className="text-gold size-8" />
-            <span className="type-label text-text-muted">Achievement</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <RankEmblem className="size-12" />
-            <span className="type-label text-text-muted">Rank tier · Knight</span>
-          </div>
-          <StatusChip text={profile.availability.headline} />
         </div>
       </Block>
     </Frame>

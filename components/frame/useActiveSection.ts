@@ -1,4 +1,4 @@
-// useActiveSection — scroll-spy: the waypoint whose section crosses the viewport's upper third.
+// useActiveSection — scroll-spy: the section that crosses the viewport's upper third.
 "use client";
 
 import { useEffect, useState } from "react";

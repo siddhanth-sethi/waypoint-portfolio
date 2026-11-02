@@ -1,23 +1,21 @@
-// Recruiter Mode — "Skip Cutscenes" (brief §9.3): one column, no world, no boot, fades only; every fact a
-// recruiter needs within 30 seconds, in the brief's order.
+// Recruiter Mode (brief §9.3): one column, no world, no boot, fades only; every fact a
+// recruiter needs within 30 seconds, in the brief's order (availability removed in D-061).
+import { jsonLd, personLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Frame } from "@/components/frame/Frame";
 import { ChamferButton } from "@/components/hud/ChamferButton";
-import { StatusChip } from "@/components/hud/StatusChip";
-import { certifications } from "@/content/journey";
-import { loadout } from "@/content/loadout";
-import { contact } from "@/content/contact";
-import { profile } from "@/content/profile";
-import { legacy } from "@/content/ranked";
-import { journey, missions, writing } from "@/lib/content";
+import { certifications } from "@/content/experience";
+import { jee, profile } from "@/content/profile";
+import { skills } from "@/content/skills";
+import { positions, projects, roles, writing } from "@/lib/content";
 import { real } from "@/lib/placeholder";
-import { getGithub, getLeetcode } from "@/lib/stats";
+import { getLeetcode } from "@/lib/stats";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Siddhanth Sethi — Recruiter dossier",
-  description: `${profile.roles.slice(0, 3).join(", ")}. ${profile.availability.detail}`,
+  title: "Siddhanth Sethi — Recruiter summary",
+  description: `${profile.roles.slice(0, 3).join(", ")}. ${profile.pitch}`,
   alternates: { canonical: "/?mode=recruiter" },
 };
 
@@ -26,23 +24,20 @@ function H({ children }: { children: React.ReactNode }) {
 }
 
 export default async function Recruiter() {
-  const [lc, gh] = await Promise.all([getLeetcode(), getGithub()]);
+  const lc = await getLeetcode();
   const pdf = real(profile.resumePdf);
-  const experience = journey.filter(
-    (n) => n.kind === "main" && !["Graduation", "LogStream & GraphSTL"].includes(n.title),
-  );
 
   return (
     <Frame mode="recruiter" nav={false} spy={[]} hint="Recruiter mode · minimal motion">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personLd()) }} />
       <div className="mx-auto max-w-3xl space-y-14 pb-10">
         <header>
-          <p className="type-label text-text-muted">{"// Dossier"}</p>
+          <p className="type-label text-text-muted">{"// Summary"}</p>
           <h1 className="font-display mt-4 text-4xl leading-none font-extrabold tracking-tight uppercase sm:text-6xl">
             {profile.name}
           </h1>
           <p className="type-label text-text mt-4">{profile.roles.join(" · ")}</p>
           <p className="text-text-muted mt-4 max-w-2xl">{profile.pitch}</p>
-          <StatusChip text={profile.availability.headline} className="mt-6" />
           <div className="mt-6 flex flex-wrap gap-3">
             <ChamferButton
               href={pdf ?? "/resume"}
@@ -69,18 +64,18 @@ export default async function Recruiter() {
             <span id="r-projects">Top projects</span>
           </H>
           <div className="space-y-8">
-            {missions.map((m) => (
-              <article key={m.slug}>
+            {projects.map((p) => (
+              <article key={p.slug}>
                 <h3 className="font-display text-xl font-extrabold uppercase">
-                  {m.codename}{" "}
+                  {p.name}{" "}
                   <span className="text-text-muted font-sans text-base font-normal normal-case">
-                    · {m.title}
+                    · {p.title}
                   </span>
                 </h3>
-                <p className="text-text-muted mt-2 text-[15px]">{m.summary}</p>
-                {m.metrics.length > 0 ? (
+                <p className="text-text-muted mt-2 text-[15px]">{p.summary}</p>
+                {p.metrics.length > 0 ? (
                   <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-                    {m.metrics.map((x) => (
+                    {p.metrics.map((x) => (
                       <div key={x.label} className="flex items-baseline gap-2">
                         <dd className="font-display text-lg font-extrabold">{x.value}</dd>
                         <dt className="type-label text-text-muted">{x.label}</dt>
@@ -89,7 +84,7 @@ export default async function Recruiter() {
                   </dl>
                 ) : (
                   <ul className="type-label mt-3 flex flex-wrap gap-1.5">
-                    {m.stack.map((s) => (
+                    {p.stack.map((s) => (
                       <li key={s} className="border-line-strong border px-2 py-1">
                         {s}
                       </li>
@@ -97,11 +92,11 @@ export default async function Recruiter() {
                   </ul>
                 )}
                 <p className="type-label mt-3 flex gap-5">
-                  <a href={`/work/${m.slug}`} className="hover:text-accent">
+                  <a href={`/work/${p.slug}`} className="hover:text-accent">
                     Case study ↗
                   </a>
-                  {m.links.repo && (
-                    <a href={m.links.repo} className="hover:text-accent">
+                  {p.links.repo && (
+                    <a href={p.links.repo} className="hover:text-accent">
                       GitHub ↗
                     </a>
                   )}
@@ -111,9 +106,9 @@ export default async function Recruiter() {
           </div>
         </section>
 
-        <section aria-labelledby="r-ranked">
+        <section aria-labelledby="r-stats">
           <H>
-            <span id="r-ranked">Ranked</span>
+            <span id="r-stats">Stats</span>
           </H>
           <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             {[
@@ -123,7 +118,7 @@ export default async function Recruiter() {
               ],
               [`Top ${lc.data.topPercentage}%`, "LeetCode, global"],
               [String(lc.data.solved.all), "LeetCode problems solved"],
-              [legacy.rank, `JEE Main 2022 AIR · ${legacy.percentile.toLowerCase()}`],
+              [jee.rank, `JEE Main 2022 AIR · ${jee.percentile.toLowerCase()}`],
             ].map(([v, l]) => (
               <div key={l}>
                 <dd className="font-display text-2xl font-extrabold">{v}</dd>
@@ -132,7 +127,7 @@ export default async function Recruiter() {
             ))}
           </dl>
           <p className="type-label text-text-muted mt-4">
-            {lc.live && gh.live ? "Live" : "Cached"} · GitHub {gh.data.publicRepos} public repos
+            {lc.live ? "Live" : "Cached"} · LeetCode
           </p>
         </section>
 
@@ -141,18 +136,30 @@ export default async function Recruiter() {
             <span id="r-exp">Experience & education</span>
           </H>
           <ul className="space-y-5">
-            {experience.map((n) => (
-              <li key={n.title}>
+            {roles.map((r) => (
+              <li key={r.title}>
                 <p className="flex flex-wrap justify-between gap-2">
                   <span className="font-semibold">
-                    {n.title} <span className="text-text-muted font-normal">· {n.org}</span>
+                    {r.title} <span className="text-text-muted font-normal">· {r.org}</span>
                   </span>
-                  {n.when && <span className="type-label text-text-muted">{n.when}</span>}
+                  {r.when && <span className="type-label text-text-muted">{r.when}</span>}
                 </p>
-                {n.bullets[0] && <p className="text-text-muted mt-1 text-[15px]">{n.bullets[0]}</p>}
+                {r.bullets[0] && <p className="text-text-muted mt-1 text-[15px]">{r.bullets[0]}</p>}
               </li>
             ))}
+            <li>
+              <p className="flex flex-wrap justify-between gap-2">
+                <span className="font-semibold">
+                  {profile.education.degree}{" "}
+                  <span className="text-text-muted font-normal">· {profile.education.short}</span>
+                </span>
+                <span className="type-label text-text-muted">{profile.education.years}</span>
+              </p>
+            </li>
           </ul>
+          <p className="type-label text-text-muted mt-5">
+            {positions.map((p) => `${p.title}, ${p.org}`).join(" · ")}
+          </p>
         </section>
 
         <section aria-labelledby="r-skills">
@@ -160,7 +167,7 @@ export default async function Recruiter() {
             <span id="r-skills">Skills</span>
           </H>
           <dl className="space-y-3">
-            {Object.entries(loadout.skills).map(([g, items]) => (
+            {Object.entries(skills.groups).map(([g, items]) => (
               <div key={g} className="grid gap-1 sm:grid-cols-[9rem_1fr]">
                 <dt className="type-label text-text-muted">{g}</dt>
                 <dd className="text-[15px]">{items.join(" · ")}</dd>
@@ -206,11 +213,6 @@ export default async function Recruiter() {
             </a>
           </p>
         </section>
-        <p className="type-label text-text-muted">
-          <a href={contact.howBuilt.href} className="hover:text-text">
-            {contact.howBuilt.label} ↗
-          </a>
-        </p>
       </div>
     </Frame>
   );

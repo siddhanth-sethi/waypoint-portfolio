@@ -1,4 +1,4 @@
-// Emblem — the WAYPOINT sigil: an original survey-marker (diamond, ticks, core). Sits at the rail's centre.
+// Emblem — the site sigil: an original survey-marker (diamond, ticks, core). Sits at the rail's centre.
 export function Emblem({
   className = "",
   ...rest

@@ -6,18 +6,15 @@ Everything Siddhanth still needs to supply or confirm. Each item has the placeho
 
 ---
 
-## 0. ✍️ Drafts now live on the site: approve or edit (Checkpoint 2)
+## 0. ✍️ Drafts now live on the site: approve or edit
 
-These are shown because a section would be empty without them. They are built only from the brief and resume, but they are my wording, not yours.
+These are shown because a section would be empty without them. They are built only from the brief, the resume and the projects' source, but they are my wording, not yours.
 
-- [ ] ✍️ `[ABOUT_STATEMENT]`: Character Sheet statement (brief §10.02 direction). `content/attunements.ts → aboutStatement`
-- [ ] ✍️ `[ATTUNEMENT_PASSIVES]`: the one-liners for Direction, Form, Record, Transmission and Play (Structure's is the brief's). `content/attunements.ts`
-- [ ] ✍️ `[TEACHING_APPROACH]`: "Intuition before syntax · Build it live · Leave something reusable", with one-line bodies. `content/teaching.ts`
-- [ ] ✍️ `[GAME_LINE_*]`: the five Off-Duty insights and their mechanic labels (brief §10.10 drafts, lightly edited). `content/games.ts`
-- [ ] ✍️ `[SERVICES_CONFIRM]`: the three service descriptions and "includes" lists, and the four process-step descriptions. `content/commissions.ts`
-- [ ] ✍️ `[BUDGET_RANGES]`: form budget options (₹ ranges) and timelines. These are my guesses; set your real brackets or currency. `content/commissions.ts`
-- [ ] ✍️ `[MISSION_OBJECTIVES]`: each mission's one-line objective and the resume bullets as condensed into three "objectives completed". `content/missions.ts`
-- [ ] ✍️ `[PITCH]`: Recruiter Mode one-line pitch. `content/profile.ts → pitch`
+- [ ] ✍️ `[ABOUT_STATEMENT]`: About statement (brief §10.02 direction). `content/disciplines.ts → aboutStatement`
+- [ ] ✍️ `[DISCIPLINE_LINES]`: the one-liners for Direction, Form, Record and Transmission (Structure's is the brief's). `content/disciplines.ts`
+- [ ] ✍️ `[PROJECT_SUMMARIES]`: each project's one-line problem and the resume bullets condensed into three highlights. `content/projects.ts`
+- [ ] ✍️ `[CASE_STUDIES]` (R1): both case studies are written from a read of the code. Problem, constraints, decisions, failure modes and results are facts from the source; **"What I'd do differently" is my code review in your voice** — edit or replace it. `content/projects.ts → caseStudy`
+- [ ] ✍️ `[PITCH]`: Recruiter Mode one-line pitch (the availability sentence was removed in R1). `content/profile.ts → pitch`
 - [x] ✅ Headline: "I close the gap between what should exist and what does." (Checkpoint 1)
 - [x] ✅ Manifesto: approved as drafted (Checkpoint 1)
 - [x] ✅ Display font: Unbounded (Checkpoint 1)
@@ -33,30 +30,25 @@ These are shown because a section would be empty without them. They are built on
 
 ## 2. Flagship projects (Q2)
 
-**LogStream**
+**LogPort** (renamed from LogStream in R1, D-062; read from `~/Projects/LogPort`)
 
-- [ ] 🟡 `[LOGSTREAM_REPO]`: GitHub repo URL. It is not among your public repos; if it's private, say whether to link it at all. (The GitHub button is hidden until then.)
-- [ ] ⚪ `[LOGSTREAM_LIVE]`: live demo URL (hidden if none)
-- [ ] 🟡 `[LOGSTREAM_METRIC_THROUGHPUT]`, `[LOGSTREAM_METRIC_LATENCY]`, `[LOGSTREAM_METRIC_3]`: real measurements (the metrics row is hidden until at least one exists)
-- [ ] ⚪ `[LOGSTREAM_YEAR]` / `[PROJECTS_YEAR]`: year built. Also confirm the status "Shipped".
-- [x] ✅ `[LOGSTREAM_PUBSUB]`: resolved from LogPort's source: the API publishes (`enqueueLog()` does LPUSH and PUBLISH per log). The diagram and simulation already draw it from the API.
-- [ ] 🟡 **BRPOP → LMPOP (Phase 5 correction, please confirm).** Your resume says "LPUSH/BRPOP", but LogPort's worker pops with `LMPOP … RIGHT COUNT 100` (falling back to pipelined RPOP on Redis < 7). The site now says LMPOP, to match the code. Update the resume, or tell me if another version of the project uses BRPOP.
-- [ ] ⚪ **Worker throughput is shown honestly.** The simulation uses LogPort's real defaults (batch 100, poll 500ms), so one worker drains up to ~200 logs/s. If you run several workers or other settings in practice, say so and the slider and note will match.
-- [ ] ⚪ `[LOGSTREAM_MEDIA]`: screenshots or a recording of the real dashboard
-- [ ] ⚪ `[LOGSTREAM_PROBLEM]`, `[LOGSTREAM_RESULTS]`, `[LOGSTREAM_NEXT]`: case-study sections (hidden until written)
+- [ ] 🟡 **Resume says "LogStream".** The site now uses LogPort, the name in both `package.json` files. Update the resume PDF to match, or tell me to switch back.
+- [ ] 🟡 `[LOGPORT_REPO]`: GitHub repo URL. The local folder isn't a git repo and it isn't among your public repos; say whether to link it at all. (The GitHub button is hidden until then.)
+- [ ] ⚪ `[LOGPORT_LIVE]`: live demo URL (hidden if none)
+- [ ] 🟡 `[LOGPORT_METRIC_THROUGHPUT]`, `[LOGPORT_METRIC_LIVE_P95]`, `[LOGPORT_METRIC_STORED_P95]`: real measurements (the metrics row and those Results entries stay hidden until measured)
+- [ ] ⚪ `[LOGPORT_YEAR]`: year built. Also confirm the status "Shipped".
+- [x] ✅ **Who publishes to Redis Pub/Sub: the API.** `enqueueLog()` in `backend/src/services/logQueue.js` runs on the request path and does LPUSH then PUBLISH for every log; the worker never publishes. The diagram now puts Pub/Sub above the API with a labelled PUBLISH wire (it used to sit over the Redis list and could read as the list publishing).
+- [x] ✅ **Dashboard throughput comes from polling**, not the WebSocket: the dashboard polls `GET /api/v1/metrics` every 5 s, which reads the worker's snapshot from Redis. The diagram's dashboard label changed from "live throughput" to "live tail · pause/resume".
+- [ ] 🟡 **BRPOP → LMPOP.** Your resume says "LPUSH/BRPOP"; the worker pops with `LMPOP … RIGHT COUNT 100` (pipelined RPOP below Redis 7). The site says LMPOP. Update the resume.
+- [ ] ⚪ Test counts on the case study (122 backend, 56 frontend) were **counted**, not run: the suites need Redis/ClickHouse. Run them and tell me if any number differs.
+- [ ] ⚪ `[LOGPORT_MEDIA]`: screenshots or a recording of the real dashboard
 
-**GraphSTL** (read directly from the public repo)
+**GraphSTL** (read from the public repo)
 
-- [x] ✅ Repo: `https://github.com/siddhanth-sethi/GraphSTL` (public, created March 2026)
-- [x] ✅ API: `custom_stl::graph<T, Weight = int, bool IsDirected = false>`, algorithms as free functions such as `dijkstra(g, src, dest) → {cost, path}`
-- [x] ✅ The 12 algorithms: bfs, dfs, dijkstra, dijkstra_naive, bellman_ford, a_star, floyd_warshall, kruskal_mst, kahn_topo_sort, kosaraju_scc, tarjan_scc, cyclePresent
-- [x] ✅ Tests: 46 `run_test` cases in CI (resume says "45+"; the site says 46, per the repo)
-- [ ] 🟡 `[GRAPHSTL_TS_PART]`: the resume lists TypeScript, but the library is C++ only. Lead: `Projects/C++/Graph-STL/GraphSTL/vsCode-extension` (a VS Code extension, usually TypeScript). Is that the TypeScript part, and is it public? Until answered, TypeScript is left out of GraphSTL's stack chips.
-- [ ] ⚪ `[GRAPHSTL_LIVE]`, `[GRAPHSTL_PROBLEM]`, `[GRAPHSTL_RESULTS]`, `[GRAPHSTL_NEXT]`
-
-**Case studies (`/work/[slug]`)**
-
-- [ ] ⚪ `[CASE_STUDY_DECISIONS]`: the real trade-offs (Redis list vs Streams, batch size vs latency, why ClickHouse, …) in your words, or bullet notes I can shape. The "Key decisions" block is hidden until then.
+- [x] ✅ Repo, API, 12 algorithms, 46 tests — all re-checked in R1; the 46 tests pass when compiled locally (Apple clang 17, -O2).
+- [ ] 🟡 **Benchmark numbers on the case study** (1.4–4.1× heap vs naive Dijkstra) are from running the repo's own benchmark three times on this machine (Apple M4) while writing the page, with that context printed next to them. Keep, replace with your own runs, or remove.
+- [ ] 🟡 `[GRAPHSTL_TS_PART]`: the resume lists TypeScript, but the public repo is C++ only. Locally there is a VS Code extension (`Projects/C++/Graph-STL/GraphSTL/vsCode-extension`, TypeScript) that isn't in the public repo. Publish it and it can go on the case study; until then TypeScript stays off GraphSTL's stack.
+- [ ] ⚪ `[GRAPHSTL_LIVE]`
 
 ## 3. Darwix AI internship (Q3, Q14)
 
@@ -69,27 +61,12 @@ These are shown because a section would be empty without them. They are built on
 
 - [ ] 🔴 `[ARTICLE_LIST]`: every article or paper: title, link or PDF, date, venue, abstract, type (BLOG / RESEARCH / TUTORIAL)
 - [ ] ⚪ For papers: authors, DOI, BibTeX
-      _Hidden until there's at least one entry: the Archive section and its nav item, the Record attunement's proof, Recruiter Mode's Writing block, `/writing/[slug]` pages and RSS items. `/rss.xml` serves a valid empty feed._
+      _Hidden until there's at least one entry: the Writing section and its nav item, the Record discipline's proof, Recruiter Mode's Writing block, `/writing/[slug]` pages and RSS items. `/rss.xml` serves a valid empty feed._
+- [ ] ⚪ When Writing goes live, re-run `npm run posters` so the library poster is rendered from the current world (it is kept from before R1 while the section is hidden).
 
-## 5. Side quests (Q5)
+## 5. Other projects (Q5)
 
-- [ ] ⚪ `[SIDE_QUESTS]`: other projects (name, one line, stack, link). Candidates in your public repos: **ConvoInsight** and **stock-market-analysis**. Want either shown?
-
-## 6. Teaching (Q6)
-
-- [ ] 🟡 `[TEACHING_SESSIONS]`: sessions or workshops as VP of CODE / DCC Design Lead (topic, date, audience)
-- [ ] ⚪ `[TEACHING_INTRO]`: one line on what you do in these roles
-- [ ] ⚪ `[TEACHING_COUNT_SESSIONS]`, `[TEACHING_COUNT_STUDENTS]`: real counters (hidden until supplied)
-- [ ] ⚪ `[TEACHING_MATERIALS]`: slides / recordings links
-
-## 7. Freelance / Commissions (Q7)
-
-- [ ] 🟡 `[COMMISSION_SLOTS]`: availability line (e.g. "2 this quarter"), or leave it out
-- [ ] ⚪ `[PRICE_WEBSITES]`, `[PRICE_UIUX]`, `[PRICE_AUTOMATION]`: "starting at" prices, or confirm prices stay hidden
-- [ ] ⚪ `[SERVICE_TIMELINE_WEB]`, `[SERVICE_TIMELINE_UIUX]`, `[SERVICE_TIMELINE_AUTOMATION]`
-- [ ] ⚪ Product consulting as a fourth service (brief marks it optional)?
-- [ ] ⚪ `[CAL_COM_URL]`: Cal.com booking link, if wanted
-- [ ] ⚪ `[TESTIMONIALS]`: real testimonials only (name, role, quote, permission). Hidden if none.
+- [ ] ⚪ `[OTHER_PROJECTS]`: more projects (name, one line, stack, link). Candidates in your public repos: **ConvoInsight** and **stock-market-analysis**. Want either shown on Work?
 
 ## 8. Competitive programming (Q8)
 
@@ -98,7 +75,7 @@ These are shown because a section would be empty without them. They are built on
 
 ## 9. Location (Q9)
 
-- [ ] ⚪ `[CITY]`: city for the HUD. **Default in use:** "IST hh:mm · India" in the HUD; "India · IST" in stat blocks.
+- [ ] ⚪ `[CITY]`: city for the bottom bar. **Default in use:** "IST hh:mm · India" in the bottom bar; "India · IST" in the About facts.
 
 ## 10. Photo (Q10)
 
@@ -109,17 +86,12 @@ These are shown because a section would be empty without them. They are built on
 - [x] ✅ Domain: `siddhanthsethi.com`
 - [x] ✅ Repo: `github.com/siddhanth-sethi/waypoint-portfolio` (private), Vercel connected
 - [ ] 🟡 Vercel env vars: set `NEXT_PUBLIC_SITE_URL=https://siddhanthsethi.com` (see `.env.example`)
-- [ ] 🟡 `[RESEND_API_KEY]` + a verified sending domain (`CONTACT_FROM_EMAIL`). Until set, the form says it isn't connected and points to email.
-- [ ] ⚪ `[GITHUB_TOKEN]`: not needed for the current public data. Only add it (as `STATS_GITHUB_TOKEN` in repo secrets) if you want private contributions counted; see §17.
-- [ ] ⚪ `[SOURCE_PUBLIC]`: the repo is private, so the "View source ↗" footer link is hidden
+- [x] ✅ Resend, `CONTACT_TO_EMAIL` and `GITHUB_TOKEN` are no longer needed: the commission form and the GitHub stats were removed in R1 (D-061). Remove them from Vercel if you added them.
+- [ ] ⚪ **Vercel Analytics + Speed Insights (Phase 6):** the site already loads them on Vercel builds; turn both on in the Vercel project dashboard (Analytics and Speed Insights tabs) for data to appear. Both are cookieless.
 
 ## 12. Sound (Q12)
 
-- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** no sound toggle until audio exists. Phase 5 deliberately skipped sound (not in the Phase 5 request, and this question is still open).
-
-## 13. Off-Duty (Q13)
-
-- [ ] ⚪ `[CURRENTLY_PLAYING]`: optional chip
+- [ ] ⚪ `[AUDIO_SOURCE]`: supply ambient audio + UI ticks, or approve suggested CC0 sources. **Default in use:** no sound toggle until audio exists.
 
 ## 14. Dates & tenures (Q14)
 
@@ -128,7 +100,7 @@ These are shown because a section would be empty without them. They are built on
 - [ ] 🟡 `[DCC_TENURE]`: Design Team Lead, DCC (NIT Agartala)
 - [ ] 🟡 `[ECELL_TENURE]`: Core Team, E-Cell (NIT Agartala)
 - [ ] ⚪ `[CERT_DATES]`: dates for the three certifications
-      _Undated Journey Log nodes keep the brief's order and show no date._
+      _Undated roles and positions show no date (About, Recruiter Mode, /resume)._
 
 ## 15. Assets & proofs
 
@@ -139,7 +111,3 @@ These are shown because a section would be empty without them. They are built on
   - JPMorgan Chase, Software Engineering Virtual Experience: `…1N7FjSyJYpGzh30IKRogeFL202-ck7kGV…`
   - Microsoft Azure Cloud Career Boost Challenge: `…11IwQh9sSWQrdHO2se2QvOhpCZApR5v5k…`
 - [ ] ⚪ Certificate name: the PDF says "Data Analytics Essential", the brief says "Essential**s**". The site uses "Essentials". Confirm.
-
-## 16. Honest-data notes (no action required, but worth knowing)
-
-- GitHub shows **23 public contributions in the last year** and 0 stars across 8 public repos. The card shows exactly that, and omits stars while the count is zero. If most of your work is in private repos (LogStream, this site), turn on **Settings → Public profile → "Include private contributions"** on GitHub; the count updates on the next sync.

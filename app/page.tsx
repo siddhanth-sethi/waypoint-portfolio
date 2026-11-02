@@ -1,53 +1,44 @@
-// Home — every waypoint in order (brief §10). Server-rendered; live stats revalidate hourly (ISR).
+// Home — every section in order (brief §10, trimmed in D-061). Server-rendered; the LeetCode numbers in
+// About and Skills revalidate hourly (ISR).
+import { jsonLd, personLd, websiteLd } from "@/lib/seo";
 import { BootSequence } from "@/components/experience/BootSequence";
 import { Frame } from "@/components/frame/Frame";
 import { StaticVista } from "@/components/hero/StaticVista";
 import { Backdrop } from "@/components/world/Backdrop";
 import { About } from "@/components/sections/About";
-import { Archive } from "@/components/sections/Archive";
-import { Commissions } from "@/components/sections/Commissions";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
-import { Journey } from "@/components/sections/Journey";
-import { Loadout } from "@/components/sections/Loadout";
-import { Missions } from "@/components/sections/Missions";
-import { OffDuty } from "@/components/sections/OffDuty";
-import { Ranked } from "@/components/sections/Ranked";
-import { Training } from "@/components/sections/Training";
-import { waypoint } from "@/lib/content";
-import { getGithub, getLeetcode } from "@/lib/stats";
+import { Skills } from "@/components/sections/Skills";
+import { Work } from "@/components/sections/Work";
+import { Writing } from "@/components/sections/Writing";
+import { section } from "@/lib/content";
+import { getLeetcode } from "@/lib/stats";
 
 export const revalidate = 3600;
 
 export default async function Home() {
-  const [leetcode, github] = await Promise.all([getLeetcode(), getGithub()]);
-  const w = (id: Parameters<typeof waypoint>[0]) => waypoint(id);
-  const about = w("about");
-  const missions = w("missions");
-  const ranked = w("ranked");
-  const archive = w("archive");
-  const training = w("training");
-  const journey = w("journey");
-  const commissions = w("commissions");
-  const loadout = w("loadout");
-  const offDuty = w("off-duty");
-  const contact = w("contact");
+  const leetcode = (await getLeetcode()).data;
+  const about = section("about");
+  const work = section("work");
+  const writing = section("writing");
+  const skills = section("skills");
+  const contact = section("contact");
 
   return (
     <Frame>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personLd()) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(websiteLd()) }}
+      />
       <Backdrop />
       <StaticVista scrim={false} />
       <Hero />
-      {about && <About waypoint={about} leetcode={leetcode.data} />}
-      {missions && <Missions waypoint={missions} />}
-      {ranked && <Ranked waypoint={ranked} leetcode={leetcode} github={github} />}
-      {archive && <Archive waypoint={archive} />}
-      {training && <Training waypoint={training} />}
-      {journey && <Journey waypoint={journey} />}
-      {commissions && <Commissions waypoint={commissions} />}
-      {loadout && <Loadout waypoint={loadout} leetcode={leetcode.data} />}
-      {offDuty && <OffDuty waypoint={offDuty} />}
-      {contact && <Contact waypoint={contact} />}
+      {about && <About meta={about} leetcode={leetcode} />}
+      {work && <Work meta={work} />}
+      {writing && <Writing meta={writing} />}
+      {skills && <Skills meta={skills} leetcode={leetcode} />}
+      {contact && <Contact meta={contact} />}
       <BootSequence />
     </Frame>
   );

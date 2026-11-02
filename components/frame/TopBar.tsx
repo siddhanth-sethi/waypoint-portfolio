@@ -18,7 +18,7 @@ type Props = {
   initial: string;
   monogram: string;
   mode: "full" | "recruiter";
-  labels: { recruiter: string; explore: string };
+  labels: { recruiter: string; explore: string; home: string };
 };
 
 export function TopBar({ nav, spy, initial, monogram, mode, labels }: Props) {
@@ -28,10 +28,10 @@ export function TopBar({ nav, spy, initial, monogram, mode, labels }: Props) {
     <header className="border-line flex h-(--topbar-h) items-stretch border-b">
       <Link
         href="/"
-        aria-label="Siddhanth Sethi, home"
         className="border-line hover:text-accent flex w-14 shrink-0 items-center justify-center border-r transition-colors lg:w-(--rail-w)"
       >
         <Monogram text={monogram} />
+        <span className="sr-only"> · {labels.home}</span>
       </Link>
 
       {nav.length > 0 && (
@@ -64,7 +64,7 @@ export function TopBar({ nav, spy, initial, monogram, mode, labels }: Props) {
       <div className="ml-auto flex items-center gap-1 pr-2 lg:gap-2 lg:pr-3">
         {mode === "full" && (
           <>
-            <IconButton label="Waypoint map (M)" overlay="map">
+            <IconButton label="Site map (M)" overlay="map">
               <IconMap width={16} height={16} />
             </IconButton>
             <IconButton label="Search (⌘K)" overlay="palette" className="hidden lg:grid">

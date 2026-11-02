@@ -1,6 +1,6 @@
 // GraphDiagram — GraphSTL's example graph as a small constellation with the Dijkstra path lit, next to
 // the C++ that produces it. The path is computed by lib/graph/dijkstra.ts (unit-tested), not drawn by hand.
-import { graphstlDemo } from "@/content/missions";
+import { graphstlDemo } from "@/content/projects";
 import { dijkstra } from "@/lib/graph/dijkstra";
 
 const pos: Record<string, [number, number]> = {

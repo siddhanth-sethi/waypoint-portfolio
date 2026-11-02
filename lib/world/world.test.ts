@@ -31,7 +31,7 @@ describe("world palette (Hard Rules 1–2)", () => {
 describe("scroll → spline", () => {
   const anchors = [0, 1000, 2000, 4000];
 
-  it("sits exactly on a waypoint at its anchor", () => {
+  it("sits exactly on a section at its anchor", () => {
     expect(progressAt(0, anchors)).toBe(0);
     expect(progressAt(1000, anchors)).toBe(1);
     expect(progressAt(4000, anchors)).toBe(3);
@@ -53,7 +53,7 @@ describe("scroll → spline", () => {
     }
   });
 
-  it("blends per-waypoint values", () => {
+  it("blends per-section values", () => {
     expect(valueAt(0.5, [0, 1, 1])).toBeCloseTo(0.5);
     expect(valueAt(2, [0, 1, 0.4])).toBeCloseTo(0.4);
   });
@@ -100,10 +100,10 @@ describe("poster fallback (brief §8.4)", () => {
       }
   });
 
-  it("every waypoint has a camera shot and belongs to a biome", async () => {
+  it("every section has a camera shot and belongs to a biome", async () => {
     const { shots, BIOMES } = await import("./layout");
-    const { waypointDefs } = await import("../../content/waypoints");
-    for (const w of waypointDefs) {
+    const { sectionDefs } = await import("../../content/sections");
+    for (const w of sectionDefs) {
       expect(shots[w.id], w.id).toBeDefined();
       expect(BIOMES).toContain(shots[w.id].biome);
     }

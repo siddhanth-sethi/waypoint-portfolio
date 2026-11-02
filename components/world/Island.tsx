@@ -1,22 +1,19 @@
 // Island — inspired by floating sky-islands in painterly open worlds: noise-displaced meadow top, a jagged
-// rock underside, drifting rock chunks, the crystal's plinth, six sigil stones (one per discipline), a
-// stepping-stone path along the edge and a harbour beacon (brief §8.2). Cel-shaded; all procedural.
+// rock underside, drifting rock chunks, the crystal's plinth and five sigil stones, one per discipline in
+// About (brief §8.2). Cel-shaded; all procedural.
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BufferGeometry,
-  Color,
   DataTexture,
   Float32BufferAttribute,
-  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshToonMaterial,
   NearestFilter,
-  Object3D,
   RedFormat,
 } from "three";
 import { features, fbm, islandHeight, ISLAND_R } from "@/lib/world/layout";
@@ -102,15 +99,8 @@ const CHUNKS = [
   [-58, 2, -12, 1.7],
 ] as const;
 
-const STONES = ["direction", "structure", "form", "record", "transmission", "play"] as const;
-const STONE_TINT = [
-  accents.mint,
-  accents.ice,
-  accents.violet,
-  accents.ice,
-  accents.mint,
-  accents.violet,
-];
+const STONES = ["direction", "structure", "form", "record", "transmission"] as const;
+const STONE_TINT = [accents.mint, accents.ice, accents.violet, accents.ice, accents.mint];
 
 export function Island() {
   const ramp = useToonRamp();
@@ -154,8 +144,6 @@ export function Island() {
       ))}
       <Plinth stone={stone} />
       <SigilStones stone={stone} />
-      <Path stone={stone} />
-      <Beacon stone={stone} />
     </group>
   );
 }
@@ -198,13 +186,13 @@ function SigilStones({ stone }: { stone: MeshToonMaterial }) {
   );
   const glow = useRef(STONES.map(() => 0));
   useEffect(() => {
-    const on = (e: Event) => (world.attune = (e as CustomEvent<string | null>).detail);
-    addEventListener("waypoint:attune", on);
-    return () => removeEventListener("waypoint:attune", on);
+    const on = (e: Event) => (world.discipline = (e as CustomEvent<string | null>).detail);
+    addEventListener("waypoint:discipline", on);
+    return () => removeEventListener("waypoint:discipline", on);
   }, []);
   useFrame((_, dt) => {
     glyphs.forEach((m, i) => {
-      const on = world.attune === STONES[i] ? 1 : 0;
+      const on = world.discipline === STONES[i] ? 1 : 0;
       glow.current[i] += (on - glow.current[i]) * Math.min(1, dt * 6);
       const pulse = 0.55 + 0.15 * Math.sin(world.time * 1.4 + i);
       m.color.copy(STONE_TINT[i]).multiplyScalar(pulse + glow.current[i] * 2.2);
@@ -230,80 +218,6 @@ function SigilStones({ stone }: { stone: MeshToonMaterial }) {
           </group>
         );
       })}
-    </group>
-  );
-}
-
-function Path({ stone }: { stone: MeshToonMaterial }) {
-  const ref = useRef<InstancedMesh>(null);
-  const count = 34;
-  useLayoutEffect(() => {
-    const o = new Object3D();
-    const [bx, , bz] = features.beacon;
-    for (let i = 0; i < count; i++) {
-      // An arc from the meadow round the island's southern edge to the beacon.
-      const t = i / (count - 1);
-      const a = 2.1 - t * 1.55;
-      const r = 22 + t * 9;
-      let x = Math.cos(a) * r;
-      let z = Math.sin(a) * r;
-      if (t > 0.85) {
-        const k = (t - 0.85) / 0.15;
-        x += (bx - 3 - x) * k;
-        z += (bz + 2 - z) * k;
-      }
-      o.position.set(x, islandHeight(x, z) + 0.06, z);
-      o.rotation.set(0, i * 1.3, 0);
-      const s = 0.8 + ((i * 37) % 10) / 25;
-      o.scale.set(s, 1, s * 0.8);
-      o.updateMatrix();
-      ref.current!.setMatrixAt(i, o.matrix);
-    }
-    ref.current!.instanceMatrix.needsUpdate = true;
-  }, []);
-  return (
-    <instancedMesh ref={ref} args={[undefined, stone, count]}>
-      <cylinderGeometry args={[0.55, 0.62, 0.16, 6]} />
-    </instancedMesh>
-  );
-}
-
-function Beacon({ stone }: { stone: MeshToonMaterial }) {
-  const [x, , z] = features.beacon;
-  const y = islandHeight(x, z);
-  const lamp = useMemo(() => new MeshBasicMaterial({ color: new Color(), toneMapped: false }), []);
-  const halo = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: accents.ice,
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    [],
-  );
-  useFrame(() => {
-    const night = 1 - world.day;
-    lamp.color
-      .copy(accents.ice)
-      .lerp(accents.mint, 0.3)
-      .multiplyScalar(1.2 + night * 1.6);
-    halo.opacity = 0.05 + night * 0.12;
-  });
-  return (
-    <group position={[x, y, z]}>
-      <mesh material={stone} position-y={2.6}>
-        <cylinderGeometry args={[0.7, 1.2, 5.2, 6]} />
-      </mesh>
-      <mesh material={stone} position-y={5.35}>
-        <cylinderGeometry args={[1.05, 1.05, 0.3, 6]} />
-      </mesh>
-      <mesh material={lamp} position-y={6}>
-        <octahedronGeometry args={[0.55, 0]} />
-      </mesh>
-      <mesh material={halo} position-y={6}>
-        <sphereGeometry args={[1, 16, 12]} />
-      </mesh>
     </group>
   );
 }

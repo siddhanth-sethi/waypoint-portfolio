@@ -1,4 +1,4 @@
-// posters — renders the "Off" tier's biome posters from the real world (brief §8.4): each biome's waypoint,
+// posters — renders the "Off" tier's biome posters from the real world (brief §8.4): each biome's section,
 // Ultra tier, DOM hidden, in Night and Day, encoded to AVIF. Usage: start `next start -p 3100`, then
 // `npm run posters`. Needs a GPU: headless Chromium uses Metal on macOS via the flags below.
 import { mkdir } from "node:fs/promises";
@@ -33,6 +33,11 @@ for (const theme of ["night", "day"] as const) {
     content: "body > *:not(.world-canvas) { visibility: hidden !important; }",
   });
   for (const biome of BIOMES) {
+    // A hidden section (Writing, until there is writing) has no place on the camera path: keep its poster.
+    if (!(await page.evaluate((id) => !!document.getElementById(id), posterShot[biome]))) {
+      console.log(`${biome}-${theme}.avif  kept (section "${posterShot[biome]}" is hidden)`);
+      continue;
+    }
     await page.evaluate((id) => {
       (
         window as unknown as { __waypoint: { world: { frame: (id: string) => void } } }

@@ -18,7 +18,6 @@ import {
   Vector3,
   type Material,
 } from "three";
-import { unlock } from "@/lib/progress";
 import { features, islandHeight } from "@/lib/world/layout";
 import {
   crystalEdge,
@@ -202,17 +201,10 @@ export function Crystal({ physical }: { physical: boolean }) {
       group.current.getWorldPosition(sphere.center);
       if (!ray.ray.intersectsSphere(sphere)) return;
       anim.current.shatterAt = world.time;
-      unlock("shatterproof");
     };
     addEventListener("pointerdown", onDown);
     return () => removeEventListener("pointerdown", onDown);
   }, [camera]);
-
-  const leader = useRef<HTMLElement | null>(null);
-  const screen = useMemo(() => new Vector3(), []);
-  useEffect(() => {
-    leader.current = document.querySelector<HTMLElement>("[data-origin-leader]");
-  }, []);
 
   useFrame((_, dt) => {
     const a = anim.current;
@@ -235,14 +227,6 @@ export function Crystal({ physical }: { physical: boolean }) {
     if (g) {
       g.rotation.y += dt * 0.16;
       g.position.y = base + Math.sin(t * 0.6) * 0.22;
-      // The hero's leader line starts at the crystal's girdle, wherever the camera puts it.
-      const el = leader.current;
-      if (el) {
-        g.getWorldPosition(screen).project(camera);
-        const vis = screen.z < 1 && Math.abs(screen.x) < 1.1 && Math.abs(screen.y) < 1.1;
-        el.style.transform = `translate3d(${((screen.x + 1) / 2) * innerWidth}px, ${((1 - screen.y) / 2) * innerHeight}px, 0)`;
-        el.style.opacity = vis ? "" : "0";
-      }
     }
   });
 

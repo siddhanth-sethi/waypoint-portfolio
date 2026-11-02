@@ -1,4 +1,4 @@
-// ExperienceMount — loads the whole motion layer (Lenis, GSAP, overlays, cursor, achievements) as one
+// ExperienceMount — loads the whole motion layer (Lenis, GSAP, overlays, cursor) as one
 // lazy chunk, off the critical path: on idle, immediately during the boot sequence, or the moment a
 // control asks for it. None of it counts toward the initial JS budget (D-033).
 "use client";

@@ -14,6 +14,8 @@ export function SectionIndex({
 }) {
   const active = useActiveSection(spy, spy[0]);
   const i = Math.max(0, spy.indexOf(active)) + 1;
+  // Pages without sections (case studies, resume, 404) show no index rather than "001 / 000".
+  if (!spy.length) return null;
   return (
     <span className={className} aria-hidden="true">
       {pad(i)} / {pad(spy.length)}

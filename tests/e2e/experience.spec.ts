@@ -1,4 +1,4 @@
-// Phase 3 motion layer: boot, overlays, shortcuts, persistence. Every key action also has a visible button.
+// Motion layer: boot, overlays, shortcuts, persistence. Every key action also has a visible button.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -23,7 +23,8 @@ test("boot runs once per session, reports real steps and skips on any key", asyn
   await page.goto("/");
   const boot = page.locator("#boot");
   await expect(boot).toBeVisible();
-  await expect(boot.locator('[data-step="ranked"] [data-res]')).toHaveText(/live|cached/);
+  await expect(boot.locator('[data-step="type"] [data-res]')).toHaveText(/ok|late/);
+  await expect(boot).not.toContainText(/waypoint|ranked/i);
   await page.keyboard.press("Space");
   await expect(boot).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-intro", "play");
@@ -59,6 +60,7 @@ test.describe("overlays", () => {
       "aria-selected",
       "true",
     );
+    await expect(page.getByRole("tab")).toHaveCount(2);
     await dialog.getByText("Reduced", { exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
 
@@ -76,21 +78,21 @@ test.describe("overlays", () => {
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
   });
 
-  test("map: M opens it, choosing a waypoint travels there", async ({ page, isMobile }) => {
-    if (isMobile) await page.getByRole("button", { name: /Waypoint map/ }).click();
+  test("map: M opens it, choosing a section scrolls there", async ({ page, isMobile }) => {
+    if (isMobile) await page.getByRole("button", { name: /Site map/ }).click();
     else {
       await ready(page);
       await page.keyboard.press("m");
     }
-    const dialog = page.getByRole("dialog", { name: "Waypoint map" });
-    await expect(dialog).toContainText(/Explored \d+\/\d+/);
+    const dialog = page.getByRole("dialog", { name: "Site map" });
+    await expect(dialog).not.toContainText(/explored|visited/i);
     const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").analyze();
     expect(violations.map((v) => v.id)).toEqual([]);
 
-    await dialog.getByRole("button", { name: /^Journey/ }).click();
+    await dialog.getByRole("button", { name: /^Skills/ }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.locator("#journey")).toBeInViewport();
-    await expect(page.locator("#journey")).toBeFocused();
+    await expect(page.locator("#skills")).toBeInViewport();
+    await expect(page.locator("#skills")).toBeFocused();
   });
 
   test("command palette: ⌘K, filter, Enter", async ({ page, isMobile }) => {
@@ -99,21 +101,21 @@ test.describe("overlays", () => {
     await page.keyboard.press("ControlOrMeta+k");
     const input = page.getByRole("combobox", { name: "Command palette" });
     await expect(input).toBeFocused();
-    await input.fill("loadout");
+    await input.fill("skills");
     await expect(
       page.getByRole("listbox", { name: "Command palette" }).getByRole("option").first(),
-    ).toContainText("Go to Loadout");
+    ).toContainText("Go to Skills");
     const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").analyze();
     expect(violations.map((v) => v.id)).toEqual([]);
     await page.keyboard.press("Enter");
     await expect(input).toHaveCount(0);
-    await expect(page.locator("#loadout")).toBeInViewport();
+    await expect(page.locator("#skills")).toBeInViewport();
   });
 
-  test("R jumps to the Loadout", async ({ page, isMobile }) => {
+  test("R jumps to Skills", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard shortcut");
     await ready(page);
     await page.keyboard.press("r");
-    await expect(page.locator("#loadout")).toBeInViewport();
+    await expect(page.locator("#skills")).toBeInViewport();
   });
 });

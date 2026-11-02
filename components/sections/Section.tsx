@@ -1,14 +1,14 @@
-// Section — shared anatomy for every waypoint (brief §6.4): mono index + coordinates, display heading
+// Section — shared anatomy for every section (brief §6.4): mono index, display heading
 // with one hollow glyph, optional intro, then content. The section is a size container for fitted type.
 import type { ReactNode } from "react";
-import type { Waypoint } from "@/content/waypoints";
+import type { SectionMeta } from "@/content/sections";
 import { DisplayHeading } from "@/components/hud/DisplayHeading";
 import { SectionLabel } from "@/components/hud/SectionLabel";
 
 type Props = {
-  waypoint: Waypoint;
+  meta: SectionMeta;
   children: ReactNode;
-  /** Replaces the waypoint title as the heading text. */
+  /** Replaces the section title as the heading text. */
   heading?: string;
   intro?: ReactNode;
   aside?: ReactNode;
@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function Section({
-  waypoint,
+  meta,
   children,
   heading,
   intro,
@@ -28,21 +28,21 @@ export function Section({
 }: Props) {
   return (
     <section
-      id={waypoint.id}
-      aria-labelledby={`${waypoint.id}-title`}
+      id={meta.id}
+      aria-labelledby={`${meta.id}-title`}
       className={`border-line @container relative scroll-mt-24 border-t py-20 lg:py-32 ${atmosphere ? "isolate" : ""} ${className}`}
     >
       {atmosphere && (
         <div aria-hidden="true" data-wipe="" className={`atmos atmos-${atmosphere}`} />
       )}
       <div className="flex flex-wrap items-start justify-between gap-6">
-        <SectionLabel waypoint={waypoint} />
+        <SectionLabel meta={meta} />
         {aside}
       </div>
       <DisplayHeading
-        id={`${waypoint.id}-title`}
-        text={heading ?? waypoint.title}
-        hollow={waypoint.hollow}
+        id={`${meta.id}-title`}
+        text={heading ?? meta.title}
+        hollow={meta.hollow}
         size="l"
         className="mt-6 max-w-[14ch]"
       />

@@ -4,15 +4,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import {
-  Bloom,
-  DepthOfField,
-  EffectComposer,
-  GodRays,
-  Vignette,
-} from "@react-three/postprocessing";
+import { Bloom, EffectComposer, GodRays, Vignette } from "@react-three/postprocessing";
 import { BlendFunction, Effect, EffectAttribute, KernelSize } from "postprocessing";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Mesh, MeshBasicMaterial, Uniform, Vector2 } from "three";
 import { hueClamp } from "@/shaders/common";
 import { world } from "./state";
@@ -72,16 +66,6 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 export function PostFX({ godRays, multisampling }: { godRays: boolean; multisampling: number }) {
   const clamp = useMemo(() => new HueClampEffect(), []);
   const scan = useMemo(() => new ScanEffect(), []);
-  const [focus, setFocus] = useState(false);
-  useEffect(() => {
-    const on = () => setFocus(world.photo.on && world.photo.focus);
-    addEventListener("waypoint:photo", on);
-    addEventListener("waypoint:photo-set", on);
-    return () => {
-      removeEventListener("waypoint:photo", on);
-      removeEventListener("waypoint:photo-set", on);
-    };
-  }, []);
   const [sun, setSun] = useState<Mesh | null>(null);
   const sunMat = useMemo(
     () => new MeshBasicMaterial({ transparent: true, fog: false, depthWrite: false }),
@@ -126,11 +110,6 @@ export function PostFX({ godRays, multisampling }: { godRays: boolean; multisamp
               kernelSize={KernelSize.SMALL}
               blur
             />
-          ) : null}
-        </>
-        <>
-          {focus ? (
-            <DepthOfField target={world.focusTarget} focalLength={0.025} bokehScale={4} />
           ) : null}
         </>
         <primitive object={scan} />

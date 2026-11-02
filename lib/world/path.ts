@@ -1,5 +1,5 @@
-// path — maps page scroll onto the camera spline (brief §8.2). Each waypoint has an anchor: the scroll
-// position at which the camera sits exactly at that waypoint. Between anchors the camera moves along the
+// path — maps page scroll onto the camera spline (brief §8.2). Each section has an anchor: the scroll
+// position at which the camera sits exactly at that section. Between anchors the camera moves along the
 // spline with an ease-in-out, so it lingers at each place and travels between them.
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -15,7 +15,7 @@ export function progressAt(scroll: number, anchors: readonly number[]): number {
   return i + (span > 0 ? smooth((scroll - anchors[i]) / span) : 0);
 }
 
-/** Linear blend of per-waypoint values at spline parameter `u`. */
+/** Linear blend of per-section values at spline parameter `u`. */
 export function valueAt(u: number, values: readonly number[]): number {
   const i = Math.max(0, Math.min(values.length - 1, Math.floor(u)));
   const j = Math.min(values.length - 1, i + 1);

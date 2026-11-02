@@ -1,5 +1,5 @@
 // Grass — inspired by wind moving through open-world meadows: one blade geometry instanced 3k–40k times
-// (by quality tier), swayed and gusted entirely on the GPU. Kept clear of the plinth, ruins and beacon.
+// (by quality tier), swayed and gusted entirely on the GPU. Kept clear of the plinth and ruins.
 "use client";
 
 import { useFrame } from "@react-three/fiber";
@@ -31,7 +31,6 @@ function rng(seed: number) {
 const KEEP_OUT: [V3, number][] = [
   [features.plinth, 4.2],
   [features.ruins, features.ruinsR + 1.5],
-  [features.beacon, 2.6],
 ];
 
 function bladeGeometry(count: number) {

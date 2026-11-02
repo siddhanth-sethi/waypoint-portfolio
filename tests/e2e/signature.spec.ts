@@ -1,29 +1,36 @@
-// Phase 5 signature features: the two simulations, Scan Mode and Photo Mode.
+// Signature features: the two simulations and Scan Mode. Photo Mode, achievements and the footer key hints
+// were removed in the cleanup pass (D-061); these tests also make sure they stay gone.
 import { expect, test, type Page } from "@playwright/test";
 
 const prep = (page: Page, graphics?: string) =>
   page.addInitScript((g) => {
     sessionStorage.setItem("waypoint:booted", "1");
-    localStorage.setItem("waypoint:hinted", "1");
     if (g) localStorage.setItem("waypoint:graphics", g);
   }, graphics);
 
+/** A diagram on screen at load offers "Run simulation" (no layout shift without input); offscreen ones swap. */
+async function startSim(page: Page, kind: string) {
+  const mount = page.locator(`[data-sim="${kind}"]`);
+  await mount.scrollIntoViewIfNeeded();
+  const run = mount.getByRole("button", { name: /Run simulation/ });
+  const sim = mount.locator(".sim");
+  await expect(run.or(sim)).toBeVisible();
+  if (await run.isVisible()) await run.click();
+  await expect(sim).toBeVisible();
+  return sim;
+}
+
 const ready = (page: Page) =>
   expect(page.locator("html")).toHaveAttribute("data-experience", "ready");
-const unlocked = (page: Page) =>
-  page.evaluate(() =>
-    Object.keys(JSON.parse(localStorage.getItem("waypoint:progress") ?? "{}").unlocked ?? {}),
-  );
 
 test.describe("simulations", () => {
-  test("LogStream: the static diagram becomes a live, operable simulation", async ({ page }) => {
+  test("LogPort: the static diagram becomes a live, operable simulation", async ({ page }) => {
     await prep(page);
-    await page.goto("/work/logstream");
+    await page.goto("/work/logport");
     await ready(page);
-    const sim = page.locator('[data-sim="logstream"] .sim');
-    await sim.scrollIntoViewIfNeeded();
+    const sim = await startSim(page, "logport");
     await expect(sim.locator("canvas")).toBeVisible();
-    await expect(page.locator('[data-sim="logstream"] .sim-static')).toBeHidden();
+    await expect(page.locator('[data-sim="logport"] .sim-static')).toBeHidden();
 
     await sim.getByRole("button", { name: "Stop worker" }).click();
     await expect(sim.getByRole("button", { name: "Stop worker" })).toHaveAttribute(
@@ -31,7 +38,6 @@ test.describe("simulations", () => {
       "true",
     );
     await expect(sim.locator("dd").nth(1)).toHaveText("Stopped");
-    expect(await unlocked(page)).toContain("stress-test");
 
     await sim.getByRole("button", { name: "Abuse svc-c key" }).click();
     await expect
@@ -45,8 +51,7 @@ test.describe("simulations", () => {
     await prep(page);
     await page.goto("/work/graphstl");
     await ready(page);
-    const sim = page.locator('[data-sim="graphstl"] .sim');
-    await sim.scrollIntoViewIfNeeded();
+    const sim = await startSim(page, "graphstl");
     await sim.locator("select").selectOption("a_star");
     await sim.getByRole("button", { name: "Step" }).click();
     await expect(sim.locator('[aria-current="step"]')).toHaveCount(1);
@@ -56,7 +61,6 @@ test.describe("simulations", () => {
       .first()
       .click();
     await expect(sim.getByText(/^Path .* cost \d+$/)).toBeVisible({ timeout: 30_000 });
-    expect(await unlocked(page)).toContain("pathfinder");
 
     // Kahn needs a directed graph, exactly as GraphSTL's static_assert does.
     await sim.locator("select").selectOption("kahn_topo_sort");
@@ -64,6 +68,15 @@ test.describe("simulations", () => {
     await sim.getByRole("button", { name: "Directed" }).click();
     await expect(sim.getByText(/static_assert/)).toHaveCount(0);
   });
+});
+
+test("the LogPort diagram shows the API, not the worker, publishing to Pub/Sub", async ({
+  request,
+}) => {
+  const html = await (await request.get("/work/logport")).text();
+  // The static schematic's description and its labelled API → Pub/Sub wire.
+  expect(html).toContain("The worker never publishes.");
+  expect(html).toMatch(/>PUBLISH</);
 });
 
 test.describe("scan mode", () => {
@@ -79,10 +92,9 @@ test.describe("scan mode", () => {
     await expect(page.locator("html")).toHaveAttribute("data-scan", "");
     await page.keyboard.up("f");
     await expect(page.locator(".scan-overlay")).toHaveCount(0);
-    expect(await unlocked(page)).toContain("curious-mind");
   });
 
-  test("the scan button and ?scan=1 open a sticky scan; Esc closes it without opening Settings", async ({
+  test("?scan=1 opens a sticky scan; Esc (or the button on touch) closes it without opening Settings", async ({
     page,
     isMobile,
   }) => {
@@ -99,39 +111,23 @@ test.describe("scan mode", () => {
     }
     await expect(page.locator(".scan-overlay")).toHaveCount(0);
   });
-
-  test("Recruiter Mode keeps a link to how the site is built", async ({ page }) => {
-    await page.goto("/?mode=recruiter");
-    await expect(page.getByRole("link", { name: /How this site is built/ })).toHaveAttribute(
-      "href",
-      "/?scan=1",
-    );
-  });
 });
 
-test("photo mode hides the HUD, captures a watermarked PNG and exits", async ({
+test("removed features stay removed: no Photo Mode, Konami, toasts or footer key hints", async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, "desktop only (brief §9.10)");
-  // CI renders WebGL in software (SwiftShader); a small canvas keeps it from starving parallel workers.
-  await page.setViewportSize({ width: 1024, height: 600 });
-  test.setTimeout(90_000);
-  await prep(page, "low");
+  test.skip(isMobile, "keyboard");
+  await prep(page);
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-world", "live", { timeout: 60_000 });
+  await ready(page);
+  await expect(page.locator("footer").first()).not.toContainText(/scan|photo/i);
   await page.keyboard.press("p");
-  await expect(page.locator("html")).toHaveAttribute("data-photo", "");
-  const bar = page.getByRole("toolbar", { name: "Photo mode" });
-  await expect(bar).toBeVisible();
-  await expect(page.locator("main")).toHaveCSS("opacity", "0");
-
-  const download = page.waitForEvent("download");
-  await bar.getByRole("button", { name: /Capture/ }).click();
-  expect((await download).suggestedFilename()).toMatch(/^waypoint-.*\.png$/);
-  expect(await unlocked(page)).toContain("photographer");
-
-  await page.keyboard.press("Escape");
-  await expect(page.locator("html")).not.toHaveAttribute("data-photo", "");
-  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
+  for (const k of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"]) await page.keyboard.press(k);
+  for (const k of ["ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"])
+    await page.keyboard.press(k);
+  await page.waitForTimeout(500);
+  await expect(page.locator("html")).not.toHaveAttribute("data-photo", /.*/);
+  await expect(page.locator(".photo-bar")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("waypoint:progress"))).toBeNull();
 });

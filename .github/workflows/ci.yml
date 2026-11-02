@@ -19,5 +19,26 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      # Chromium, Firefox (Gecko) and WebKit (desktop Safari + iOS) — brief §17 cross-browser checks.
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+
+  # Lighthouse gate (brief §13, §17): median of 5 runs per URL against a production build.
+  # Mobile: Recruiter Mode ≥95 perf, LCP ≤2.0s, 100 a11y/BP/SEO; desktop: full experience ≥85.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx @lhci/cli@0.15.1 autorun --config=lighthouserc.mobile.json
+      - run: npx @lhci/cli@0.15.1 autorun --config=lighthouserc.desktop.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/

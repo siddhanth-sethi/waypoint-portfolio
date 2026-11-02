@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { graphstlDemo } from "@/content/missions";
+import { graphstlDemo } from "@/content/projects";
 import {
   aStar,
   bellmanFord,

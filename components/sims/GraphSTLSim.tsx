@@ -23,7 +23,6 @@ import {
 import { constellation } from "@/lib/graph/constellation";
 import { ALGORITHM_ORDER, excerpts } from "@/lib/graph/excerpts";
 import { prefersReducedMotion } from "@/lib/hooks";
-import { unlock } from "@/lib/progress";
 import { useScan } from "@/lib/scan";
 import { Readout, SimButton } from "./ui";
 
@@ -167,9 +166,6 @@ export default function GraphSTLSim() {
       io.disconnect();
     };
   }, [isPlaying, run, speed]);
-  useEffect(() => {
-    if (atEnd && algo === "a_star") unlock("pathfinder");
-  }, [atEnd, algo]);
 
   const step = run?.steps[Math.min(i, total - 1)];
   const visited = new Set(step?.visited);

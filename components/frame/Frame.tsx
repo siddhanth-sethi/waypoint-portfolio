@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { ui } from "@/content/ui";
-import { missions, waypoints, writing } from "@/lib/content";
+import { projects, sections, writing } from "@/lib/content";
 import { Clock } from "./Clock";
 import { Rail } from "./Rail";
 import { SectionIndex } from "./SectionIndex";
@@ -15,22 +15,22 @@ type Props = {
   /** Bottom-right context hint. Pass only hints for features that exist. */
   hint?: string;
   mode?: "full" | "recruiter";
-  /** Section ids for the scroll-spy; defaults to every enabled waypoint. */
+  /** Section ids for the scroll-spy; defaults to every enabled section. */
   spy?: readonly string[];
   /** Hide the section nav (e.g. on sub-pages). */
   nav?: boolean;
 };
 
 export function Frame({ children, hint, mode = "full", spy, nav = true }: Props) {
-  const ids = spy ?? waypoints.map((w) => w.id);
+  const ids = spy ?? sections.map((s) => s.id);
   const experience = {
-    waypoints: waypoints.map(({ id, label, title, index }) => ({ id, label, title, index })),
+    sections: sections.map(({ id, label, title, index }) => ({ id, label, title, index })),
     email: profile.email,
-    missions: missions.map(({ slug, codename, title }) => ({ slug, codename, title })),
+    projects: projects.map(({ slug, name, title }) => ({ slug, name, title })),
     writing: writing.map((w) => ({ title: w.title, href: w.href })),
   };
   const navItems = nav
-    ? waypoints.filter((w) => w.nav).map((w) => ({ id: w.id, label: w.label }))
+    ? sections.filter((s) => s.nav).map((s) => ({ id: s.id, label: s.label }))
     : [];
 
   return (
@@ -55,7 +55,7 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
             initial={ids[0]}
             monogram={ui.monogram}
             mode={mode}
-            labels={{ recruiter: ui.recruiterMode, explore: ui.exploreFull }}
+            labels={{ recruiter: ui.recruiterMode, explore: ui.exploreFull, home: ui.home }}
           />
         </div>
         {mode === "full" && (
@@ -71,17 +71,13 @@ export function Frame({ children, hint, mode = "full", spy, nav = true }: Props)
           }`}
         >
           <div className="flex items-center gap-4">
-            <ThemeToggle className="px-2" />
+            <ThemeToggle labels={ui.theme} className="px-2" />
             <Clock />
             <span className="hidden sm:inline">{profile.base}</span>
           </div>
           <div className="flex items-center gap-4">
             {mode === "full" && <SectionIndex spy={ids} className="lg:hidden" />}
             {hint && <span className="hidden lg:inline">{hint}</span>}
-            {/* Scan / Photo buttons are portalled here by the motion layer (components/experience/scan). */}
-            {mode === "full" && (
-              <div data-hud-slot="" className="hidden items-center gap-4 lg:flex" />
-            )}
           </div>
         </footer>
       </div>

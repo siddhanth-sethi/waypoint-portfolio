@@ -1,11 +1,10 @@
-// Phase 4: the world turns on and off correctly. CI's headless Chromium has only a software GPU, so Auto
+// The world turns on and off correctly. CI's headless Chromium has only a software GPU, so Auto
 // must fall back to posters there; an explicit tier still renders (slowly) and must never throw.
 import { expect, test, type Page } from "@playwright/test";
 
 const prep = (page: Page, graphics?: string) =>
   page.addInitScript((g) => {
     sessionStorage.setItem("waypoint:booted", "1");
-    localStorage.setItem("waypoint:hinted", "1");
     if (g) localStorage.setItem("waypoint:graphics", g);
   }, graphics);
 
@@ -27,7 +26,9 @@ test("reduced motion shows the biome poster, never the canvas", async ({ page })
   await expect(page.locator(".world-canvas")).toHaveCount(0);
 });
 
-test("a software GPU on Auto falls back to posters", async ({ page }) => {
+test("a software GPU on Auto falls back to posters", async ({ page, browserName }) => {
+  // Only headless Chromium renders WebGL in software (SwiftShader); Gecko and WebKit here use the GPU.
+  test.skip(browserName !== "chromium", "SwiftShader is Chromium's");
   await prep(page);
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-world", "off", { timeout: 20_000 });
@@ -59,7 +60,7 @@ test("an explicit tier renders the world without errors, and Settings can switch
 
 test("the world never loads in Recruiter Mode or on sub-pages", async ({ page }) => {
   await prep(page, "low");
-  for (const path of ["/?mode=recruiter", "/work/logstream"]) {
+  for (const path of ["/?mode=recruiter", "/work/logport"]) {
     await page.goto(path);
     await page.waitForTimeout(3000);
     await expect(page.locator(".world-canvas"), path).toHaveCount(0);

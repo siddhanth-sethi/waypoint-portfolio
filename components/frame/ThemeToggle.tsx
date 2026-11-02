@@ -4,7 +4,10 @@
 import { IconMoon, IconSun } from "@/components/hud/Icons";
 import { useTheme } from "@/lib/theme";
 
-export function ThemeToggle({ className = "" }: { className?: string }) {
+type Labels = { night: string; day: string; toDay: string; toNight: string };
+
+/** Labels come from the server (content/ui) as props, so the copy module stays out of the client bundle. */
+export function ThemeToggle({ labels, className = "" }: { labels: Labels; className?: string }) {
   const [theme, setTheme] = useTheme();
   const isDay = theme === "day";
   return (
@@ -12,10 +15,11 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={() => setTheme(isDay ? "night" : "day")}
       className={`type-label text-text-muted hover:text-text inline-flex min-h-11 cursor-pointer items-center gap-2 transition-colors ${className}`}
-      aria-label={isDay ? "Switch to night" : "Switch to day"}
+      // The accessible name starts with the visible word, as WCAG 2.5.3 asks.
+      aria-label={isDay ? `${labels.day}, ${labels.toNight}` : `${labels.night}, ${labels.toDay}`}
     >
       {isDay ? <IconMoon /> : <IconSun />}
-      <span aria-hidden="true">{isDay ? "Day" : "Night"}</span>
+      <span aria-hidden="true">{isDay ? labels.day : labels.night}</span>
     </button>
   );
 }

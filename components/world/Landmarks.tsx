@@ -1,6 +1,6 @@
 // Landmarks — inspired by ancient geometric structures in quiet open worlds: a ring of ruined pillars with
-// floating holographic panels (Missions), a drifting library of monolith slabs (Archive / Training), and a
-// night sky whose brightest stars form the GraphSTL example graph with its Dijkstra path lit (Ranked).
+// floating holographic panels (Work), a drifting library of monolith slabs (Writing) and a night sky of
+// instanced stars.
 "use client";
 
 import { useFrame } from "@react-three/fiber";
@@ -19,10 +19,7 @@ import {
   NearestFilter,
   RedFormat,
   ShaderMaterial,
-  Vector3,
 } from "three";
-import { graphstlDemo } from "@/content/missions";
-import { dijkstra } from "@/lib/graph/dijkstra";
 import { features, islandHeight } from "@/lib/world/layout";
 import { holoFragment, holoVertex, starFragment, starVertex } from "@/shaders/world";
 import { accents, world } from "./state";
@@ -216,19 +213,7 @@ function slabBox(h: number) {
   return boxes.get(h)!;
 }
 
-// ── Stars and the constellation graph ──────────────────────────────────────────────────────────
-// The GraphSTL example graph, placed in the sky above the ruins where the Ranked camera looks up.
-const NODE_POS: Record<string, V2> = {
-  A: [-34, 0],
-  B: [-14, 16],
-  C: [-12, -10],
-  D: [6, 4],
-  E: [10, -20],
-  F: [30, -2],
-};
-type V2 = [number, number];
-const SKY_CENTER = new Vector3(-24, 118, -210);
-
+// ── Stars ──────────────────────────────────────────────────────────────────────────────────────
 export function Stars({ count }: { count: number }) {
   const field = useMemo(() => {
     const g = new BufferGeometry();
@@ -272,73 +257,16 @@ export function Stars({ count }: { count: number }) {
     [],
   );
 
-  // Constellation: nodes as bright stars; edges faint; the Dijkstra path A → C → D → F in mint.
-  const graph = useMemo(() => {
-    const { nodes, edges } = graphstlDemo;
-    const { path } = dijkstra(nodes, edges, "A", "F");
-    const on = new Set(path.slice(1).map((n, i) => `${path[i]}${n}`));
-    const p = (id: string) => new Vector3(NODE_POS[id][0], NODE_POS[id][1], 0).add(SKY_CENTER);
-    const line = (keep: (k: string) => boolean) => {
-      const pts = edges.filter(([a, b]) => keep(`${a}${b}`)).flatMap(([a, b]) => [p(a), p(b)]);
-      return new BufferGeometry().setFromPoints(pts);
-    };
-    const star = new BufferGeometry();
-    star.setAttribute(
-      "position",
-      new Float32BufferAttribute(
-        nodes.flatMap((n) => p(n).toArray()),
-        3,
-      ),
-    );
-    star.setAttribute(
-      "aSize",
-      new Float32BufferAttribute(
-        nodes.map((n) => (path.includes(n) ? 7 : 5)),
-        1,
-      ),
-    );
-    star.setAttribute(
-      "aPhase",
-      new Float32BufferAttribute(
-        nodes.map((_, i) => i * 0.13),
-        1,
-      ),
-    );
-    return { path: line((k) => on.has(k)), rest: line((k) => !on.has(k)), star };
-  }, []);
-  const lines = useMemo(
-    () => ({
-      path: new LineBasicMaterial({
-        color: accents.mint,
-        transparent: true,
-        blending: AdditiveBlending,
-        fog: false,
-      }),
-      rest: new LineBasicMaterial({
-        color: accents.ice,
-        transparent: true,
-        blending: AdditiveBlending,
-        fog: false,
-      }),
-    }),
-    [],
-  );
-
   useFrame((state) => {
     const night = Math.pow(1 - world.day, 1.4);
     mat.uniforms.uTime.value = world.time;
     mat.uniforms.uPixel.value = state.gl.getPixelRatio();
     mat.uniforms.uNight.value = night;
-    lines.path.opacity = 0.9 * night;
-    lines.rest.opacity = 0.28 * night;
   });
 
   return (
     <group>
       <points geometry={field} material={mat} frustumCulled={false} />
-      <points geometry={graph.star} material={mat} frustumCulled={false} />
-      <lineSegments geometry={graph.rest} material={lines.rest} frustumCulled={false} />
-      <lineSegments geometry={graph.path} material={lines.path} frustumCulled={false} />
     </group>
   );
 }

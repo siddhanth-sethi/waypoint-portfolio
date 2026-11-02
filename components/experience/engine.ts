@@ -38,7 +38,7 @@ export function startEngine(reduced: boolean): Engine {
     const below = (el: Element) => el.getBoundingClientRect().top > vh * 0.92;
 
     // ── Entrances: 24–40px rise + fade, expo-out, 0.7s, 60ms stagger (brief §7.3) ──────────────
-    const reveal = $$("main section[id]:not(#origin) > *, main [data-stagger] > *").filter(
+    const reveal = $$("main section[id]:not(#hero) > *, main [data-stagger] > *").filter(
       (el) => !el.matches("[data-stagger]") && below(el),
     );
     if (reveal.length) {
@@ -82,59 +82,6 @@ export function startEngine(reduced: boolean): Engine {
           ease: "none",
           stagger: 0.1,
           scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true },
-        },
-      );
-    }
-
-    // ── F · Journey route draws on scroll; nodes pop as the line reaches them ──────────────────
-    const route = document.querySelector<HTMLElement>("[data-route]");
-    if (route) {
-      gsap.fromTo(
-        route,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          transformOrigin: "top center",
-          scrollTrigger: {
-            trigger: route.parentElement,
-            start: "top 70%",
-            end: "bottom 70%",
-            scrub: true,
-          },
-        },
-      );
-      for (const node of $$("[data-node]")) {
-        gsap.fromTo(
-          node,
-          { scale: 0 },
-          {
-            scale: 1,
-            duration: 0.45,
-            ease: "back.out(3)",
-            scrollTrigger: { trigger: node, start: "top 70%", once: true },
-          },
-        );
-      }
-    }
-
-    // ── Commissions: a dot travels the BRIEF → LAUNCH track ────────────────────────────────────
-    const dot = document.querySelector<HTMLElement>("[data-process-dot]");
-    if (dot?.parentElement && window.matchMedia("(min-width: 768px)").matches) {
-      const track = dot.parentElement;
-      gsap.fromTo(
-        dot,
-        { x: 0 },
-        {
-          x: () => track.clientWidth - dot.offsetWidth,
-          ease: "none",
-          scrollTrigger: {
-            trigger: track,
-            start: "top 85%",
-            end: "bottom 40%",
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
         },
       );
     }
@@ -202,7 +149,7 @@ export function startEngine(reduced: boolean): Engine {
   // ── G · Odometers roll in when seen ──────────────────────────────────────────────────────────
   cleanups.push(startOdometers(reduced));
 
-  // ── Missions index: hover selects (the static version selects on click), title decodes ──────
+  // ── Project index: hover selects (the static version selects on click), title decodes ───────
   const rows = $$(".mi-row");
   const onEnter = (e: Event) => {
     const input = (e.currentTarget as HTMLElement).querySelector("input");

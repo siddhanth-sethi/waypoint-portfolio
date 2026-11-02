@@ -1,10 +1,10 @@
-// stats — live data with an honest fallback: if a source fails or fails validation, the committed
+// stats — live LeetCode data with an honest fallback: if the fetch fails or fails validation, the committed
 // snapshot (refreshed every 6h by .github/workflows/stats-snapshot.yml) is used and labelled CACHED.
 import "server-only";
 import snapshotJson from "@/content/stats.snapshot.json";
 import { profile } from "@/content/profile";
-import { fetchGithub, fetchLeetcode } from "./fetchers";
-import { statsSnapshot, type GithubStats, type LeetcodeStats } from "./schema";
+import { fetchLeetcode } from "./fetchers";
+import { statsSnapshot, type LeetcodeStats } from "./schema";
 
 export type Sourced<T> = { data: T; live: boolean; syncedAt: string };
 
@@ -21,8 +21,4 @@ async function withFallback<T>(live: () => Promise<T>, cached: T): Promise<Sourc
 
 export function getLeetcode(): Promise<Sourced<LeetcodeStats>> {
   return withFallback(() => fetchLeetcode(profile.handles.leetcode), snapshot.leetcode);
-}
-
-export function getGithub(): Promise<Sourced<GithubStats>> {
-  return withFallback(() => fetchGithub(profile.handles.github), snapshot.github);
 }

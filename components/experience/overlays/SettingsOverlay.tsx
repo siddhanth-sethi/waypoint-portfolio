@@ -1,6 +1,6 @@
-// SettingsOverlay — inspired by a game's pause-menu options screen: a glass panel with chamfered tabs
-// (brief §9.6). Every choice persists to localStorage and is applied before first paint on the next visit
-// (lib/prepaint.ts). Graphics and Sound join in the phases that build the world and the audio (D-037).
+// SettingsOverlay — inspired by macOS System Settings panes: a glass panel with chamfered tabs (brief §9.6).
+// Every choice persists to localStorage and is applied before first paint on the next visit
+// (lib/prepaint.ts). Sound joins if audio is ever built (D-051).
 "use client";
 
 import Link from "next/link";
@@ -12,8 +12,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { AchievementSigil } from "@/components/hud/Sigils";
-import { achievements } from "@/content/achievements";
 import { overlays } from "@/content/overlays";
 import { prefersReducedMotion } from "@/lib/hooks";
 import {
@@ -26,14 +24,11 @@ import {
   type GraphicsChoice,
   type MotionPref,
 } from "@/lib/prefs";
-import { resetProgress, useProgress } from "@/lib/progress";
-import { actions } from "@/lib/store";
 import { setThemeMode, useThemeMode, type ThemeMode } from "@/lib/theme";
-import type { WaypointNav } from "../types";
 import { Overlay, OverlayHead } from "./Overlay";
 
 const t = overlays.settings;
-const TABS = ["display", "motion", "progress"] as const;
+const TABS = ["display", "motion"] as const;
 type Tab = (typeof TABS)[number];
 
 function subscribeMotion(cb: () => void) {
@@ -41,13 +36,7 @@ function subscribeMotion(cb: () => void) {
   return () => window.removeEventListener("waypoint:motion", cb);
 }
 
-export function SettingsOverlay({
-  waypoints,
-  onClose,
-}: {
-  waypoints: WaypointNav[];
-  onClose: () => void;
-}) {
+export function SettingsOverlay({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>("display");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const base = useId();
@@ -109,7 +98,6 @@ export function SettingsOverlay({
       >
         {tab === "display" && <DisplayPanel />}
         {tab === "motion" && <MotionPanel />}
-        {tab === "progress" && <ProgressPanel waypoints={waypoints} />}
       </div>
     </Overlay>
   );
@@ -280,81 +268,5 @@ function MotionPanel() {
         ]}
       />
     </Row>
-  );
-}
-
-function ProgressPanel({ waypoints }: { waypoints: WaypointNav[] }) {
-  const { visited, unlocked } = useProgress();
-  const [confirming, setConfirming] = useState(false);
-  const list = achievements.filter((a) => a.available);
-  const got = list.filter((a) => unlocked[a.id]).length;
-  const explored = waypoints.filter((w) => visited.includes(w.id)).length;
-
-  return (
-    <>
-      <dl className="border-line type-label grid grid-cols-2 border">
-        <div className="border-line border-r p-4">
-          <dt className="text-text-muted">{t.explored}</dt>
-          <dd className="text-text mt-2 text-lg tabular-nums">
-            {explored}/{waypoints.length}
-          </dd>
-        </div>
-        <div className="p-4">
-          <dt className="text-text-muted">{t.achievements.legend}</dt>
-          <dd className="text-text mt-2 text-lg tabular-nums">
-            {got}/{list.length}
-          </dd>
-        </div>
-      </dl>
-
-      <section aria-labelledby="ach-title">
-        <h3 id="ach-title" className="type-label text-text mb-3">
-          {t.achievements.legend}
-        </h3>
-        <ul className="border-line divide-line divide-y border-y">
-          {list.map((a) => {
-            const on = !!unlocked[a.id];
-            return (
-              <li key={a.id} className="flex items-start gap-3 py-3">
-                <AchievementSigil
-                  aria-hidden="true"
-                  className={`mt-0.5 size-5 shrink-0 ${on ? "text-gold" : "text-text-muted opacity-40"}`}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className={`type-label ${on ? "text-text" : "text-text-muted"}`}>{a.title}</p>
-                  <p className="text-text-muted mt-0.5 text-sm leading-snug">{a.description}</p>
-                </div>
-                <span className="type-label text-text-muted shrink-0">
-                  {on ? t.achievements.unlocked : t.achievements.locked}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <div>
-        <button
-          type="button"
-          onClick={() => {
-            if (!confirming) return setConfirming(true);
-            resetProgress();
-            setConfirming(false);
-            actions.pushToast({ kind: "info", title: t.reset.done });
-          }}
-          onBlur={() => setConfirming(false)}
-          className={`chamfer type-label inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 [--cut:10px] ${
-            confirming
-              ? "text-accent-2 [--chamfer-border:var(--accent-2)]"
-              : "text-text-muted hover:text-text"
-          }`}
-        >
-          <span aria-hidden="true" className="chamfer-bg" />
-          <span aria-hidden="true">{confirming ? "◆" : "↺"}</span>
-          {confirming ? t.reset.confirm : t.reset.action}
-        </button>
-        <p className="text-text-muted mt-2 text-sm leading-snug">{t.reset.note}</p>
-      </div>
-    </>
   );
 }

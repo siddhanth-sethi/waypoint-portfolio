@@ -2,18 +2,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PrintButton } from "@/components/resume/PrintButton";
-import { certifications } from "@/content/journey";
-import { loadout } from "@/content/loadout";
-import { profile } from "@/content/profile";
-import { legacy } from "@/content/ranked";
-import { teaching } from "@/content/teaching";
-import { journey, missions } from "@/lib/content";
+import { certifications } from "@/content/experience";
+import { jee, profile } from "@/content/profile";
+import { skills } from "@/content/skills";
+import { positions, projects, roles } from "@/lib/content";
 import { getLeetcode } from "@/lib/stats";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Resume — Siddhanth Sethi",
   description: `Resume of ${profile.name}: ${profile.roles.slice(0, 3).join(", ")}.`,
+  alternates: { canonical: "/resume" },
 };
 
 function H({ children }: { children: React.ReactNode }) {
@@ -26,23 +25,12 @@ function H({ children }: { children: React.ReactNode }) {
 
 export default async function Resume() {
   const lc = (await getLeetcode()).data;
-  const roles = journey.filter(
-    (n) =>
-      n.kind === "main" &&
-      !["Graduation", "LogStream & GraphSTL", "B.Tech, Computer Science and Engineering"].includes(
-        n.title,
-      ),
-  );
-  const pors = [
-    ...teaching.roles,
-    { title: "Core Team Member", org: "Entrepreneurship Cell (E-Cell), NIT Agartala" },
-  ];
 
   return (
     <div className="bg-bg min-h-dvh print:bg-white print:text-black">
       <nav className="type-label border-line mx-auto flex max-w-[52rem] items-center justify-between border-b px-6 py-2 print:hidden">
         <Link href="/" className="hover:text-accent min-h-11 content-center">
-          ← Back to the world
+          ← Back to the site
         </Link>
         <PrintButton label="Print / save as PDF" />
       </nav>
@@ -81,16 +69,16 @@ export default async function Resume() {
         ))}
 
         <H>Projects</H>
-        {missions.map((m) => (
+        {projects.map((m) => (
           <div key={m.slug} className="mb-2">
             <p>
               <strong>
-                {m.codename} — {m.title}
+                {m.name} — {m.title}
               </strong>{" "}
               | <em>{m.stack.join(", ")}</em>
             </p>
             <ul className="ml-4 list-disc">
-              {m.objectives.map((o) => (
+              {m.highlights.map((o) => (
                 <li key={o}>{o}</li>
               ))}
             </ul>
@@ -98,22 +86,21 @@ export default async function Resume() {
         ))}
 
         <H>Technical skills</H>
-        {Object.entries(loadout.skills).map(([g, items]) => (
+        {Object.entries(skills.groups).map(([g, items]) => (
           <p key={g}>
             <strong>{g}:</strong> {items.join(", ")}
           </p>
         ))}
 
-        <H>Achievements</H>
+        <H>Honours</H>
         <ul className="ml-4 list-disc">
           <li>
             {lc.badge ?? "Rated"} on LeetCode with a contest rating of {lc.rating} (global top{" "}
             {lc.topPercentage}%); {lc.solved.all} problems solved.
           </li>
           <li>
-            JEE Main 2022: All India Rank {legacy.rank} among{" "}
-            {legacy.of.replace("candidates", "").trim()} candidates (
-            {legacy.percentile.toLowerCase()}).
+            JEE Main 2022: All India Rank {jee.rank} among {jee.of.replace("candidates", "").trim()}{" "}
+            candidates ({jee.percentile.toLowerCase()}).
           </li>
         </ul>
 
@@ -127,9 +114,12 @@ export default async function Resume() {
         </ul>
 
         <H>Positions of responsibility</H>
-        {pors.map((p) => (
-          <p key={p.org}>
-            <strong>{p.title}</strong>, {p.org}
+        {positions.map((p) => (
+          <p key={p.org} className="flex justify-between">
+            <span>
+              <strong>{p.title}</strong>, {p.org}
+            </span>
+            {p.when && <span>{p.when}</span>}
           </p>
         ))}
       </main>

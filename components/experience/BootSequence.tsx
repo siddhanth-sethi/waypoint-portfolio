@@ -1,5 +1,5 @@
 // BootSequence — first visit per session (brief §9.1). Every line reports a real event, never a timer:
-// fonts ready, window load, live/cached ranked data, and the motion layer mounting. Skippable with any key
+// fonts ready, window load, and the motion layer mounting. Skippable with any key
 // or click; hidden in Recruiter Mode and with reduced motion (the pre-paint script decides). It is one
 // inline script, so it costs nothing from the JS budget (D-035).
 // The overlay is built by the script and appended as the last child of <body> once the document is parsed,
@@ -15,7 +15,7 @@ const esc = (s: string) =>
 
 const markup =
   `<div class="type-label w-[min(34rem,calc(100vw-3rem))]">` +
-  `<p class="boot-line text-text">&gt; WAYPOINT v1.0 // ${esc(profile.name.toUpperCase())}</p>` +
+  `<p class="boot-line text-text">&gt; ${esc(profile.name.toUpperCase())} // PORTFOLIO</p>` +
   steps
     .map(
       (s, i) =>
@@ -35,7 +35,6 @@ function mark(id,res){var l=el.querySelector('[data-step="'+id+'"]');if(!l||l.da
 function finish(now){if(fin)return;fin=true;setTimeout(function(){el.dataset.state="out";d.dataset.boot="done";d.dataset.intro="play";setTimeout(function(){el.remove()},450)},now?0:Math.max(0,1100-(performance.now()-t0)))}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){mark("type","ok")});else mark("type","ok");
 if(document.readyState==="complete")mark("interface","ok");else addEventListener("load",function(){mark("interface","ok")});
-var s=document.querySelector("[data-stats]");mark("ranked",s?s.getAttribute("data-stats"):"ok");
 if(d.dataset.experience==="ready")mark("motion","ok");else addEventListener("waypoint:experience-ready",function(){mark("motion","ok")});
 setTimeout(function(){${JSON.stringify(steps.map((s) => s.id))}.forEach(function(id){mark(id,"late")})},3500);
 function skip(){finish(1)}addEventListener("keydown",skip,{once:true});el.addEventListener("pointerdown",skip)}

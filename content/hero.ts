@@ -1,4 +1,4 @@
-// hero — copy for waypoint 01. Headline lives in profile.ts; manifesto approved at Checkpoint 1.
+// hero — copy for the first section. Headline lives in profile.ts; manifesto approved at Checkpoint 1.
 
 export const hero = {
   corners: {
@@ -11,18 +11,9 @@ export const hero = {
     ],
     scrollPrompt: "Scroll down to explore.",
   },
-  roleCycle: [
-    "Product Manager",
-    "Full-Stack Engineer",
-    "UI/UX Designer",
-    "Writer",
-    "Educator",
-    "Player",
-  ],
+  roleCycle: ["Product Manager", "Full-Stack Engineer", "UI/UX Designer", "Writer", "Educator"],
   ctas: {
-    primary: { label: "View missions", href: "#missions" },
-    resume: { label: "Resume", href: "#loadout" },
-    commissions: { label: "Open for commissions", href: "#commissions" },
+    primary: { label: "View work", href: "#work" },
+    resume: { label: "Resume", href: "#skills" },
   },
-  origin: { label: "Waypoint_01 · Origin", coords: ["N 23°50′27″", "E 91°16′38″"] },
 } as const;

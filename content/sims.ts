@@ -1,12 +1,15 @@
+/** Shown over a diagram that is already on screen; the simulation replaces it on click. */
+export const simRun = "Run simulation";
+
 // sims — copy for the two playable simulations (brief §10.03). Numbers quoted here are LogPort's and
 // GraphSTL's real configuration, read from their source; nothing is a measured performance claim.
 
 export const logstreamSim = {
-  title: "LogStream · live simulation",
+  title: "LogPort · live simulation",
   honesty:
     "Simulation · behaviour modelled on LogPort's code: batch 100 every 500ms, flush every 2s, 3 retries → DLQ, 20 batch requests / 10s per key",
   summary:
-    "Three services send batched logs to a Fastify API, which checks a per-key sliding-window rate limit, pushes accepted logs onto a Redis list and publishes them over Redis Pub/Sub. A worker drains the list in batches of 100 into ClickHouse, retrying failed inserts with exponential backoff before moving them to a dead-letter queue. The dashboard receives new logs over a WebSocket.",
+    "Three services send batched logs to a Fastify API, which checks a per-key sliding-window rate limit, then, for each accepted log, pushes it onto a Redis list and publishes it on Redis Pub/Sub. The API is the publisher, not the worker. A worker drains the list in batches of 100 into ClickHouse, retrying failed inserts with exponential backoff before moving them to a dead-letter queue. The dashboard receives new logs over a WebSocket.",
   rate: {
     label: "Ingest rate",
     unit: "logs/s",
@@ -49,13 +52,13 @@ export const logstreamSim = {
   /** Scan Mode callouts: each node's real role. */
   roles: {
     api: "Validates JWT or API key; sorted-set limiter per key + endpoint",
-    redis: "LPUSH on ingest; worker pops 100 at a time with LMPOP",
+    redis: "API LPUSHes each log; worker pops 100 at a time with LMPOP",
     worker: "Buffers, flushes at 100 or every 2s; backoff 500→1000→2000ms",
     ch: "Columnar store; batched inserts",
     dlq: "Batches that exhausted 3 retries",
-    pubsub: "Fire-and-forget publish per request",
+    pubsub: "API publishes each accepted log, next to the LPUSH",
     ws: "Fixed 3s reconnect on drop",
-    dash: "Pause buffers; resume shows pending",
+    dash: "Live tail; pause buffers, resume shows pending",
   },
   run: "Run simulation",
 } as const;

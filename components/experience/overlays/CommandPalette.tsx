@@ -1,15 +1,13 @@
-// CommandPalette — inspired by Raycast / Linear's ⌘K, dressed in the HUD: one input that reaches every
-// waypoint, mission case study, article and action (brief §9.2). ARIA combobox + listbox; arrow keys move,
+// CommandPalette — inspired by Raycast / Linear's ⌘K, dressed in the frame's style: one input that reaches
+// every section, case study, article and action (brief §9.2). ARIA combobox + listbox; arrow keys move,
 // Enter runs, Esc closes.
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { overlays } from "@/content/overlays";
 import { score } from "@/lib/search";
-import { setPhoto } from "@/lib/photo";
 import { getScan, setScan } from "@/lib/scan";
-import { actions } from "@/lib/store";
 import { setThemeMode, useTheme } from "@/lib/theme";
 import type { Overlay as OverlayId } from "@/lib/bus";
 import type { ExperienceData } from "../types";
@@ -40,17 +38,24 @@ export function CommandPalette({ data, onClose, onTravel, onOpen }: Props) {
   const [theme] = useTheme();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState<string | null>(null);
   const base = useId();
+
+  // Copy confirms inside the palette, then closes it.
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(onClose, 900);
+    return () => clearTimeout(id);
+  }, [copied, onClose]);
 
   const items = useMemo<Item[]>(() => {
     const a = t.actions;
     const copy = async () => {
-      onClose();
       try {
         await navigator.clipboard.writeText(data.email);
-        actions.pushToast({ kind: "info", title: t.copied, description: data.email });
+        setCopied(t.copied);
       } catch {
-        actions.pushToast({ kind: "info", title: t.copyFailed, description: data.email });
+        setCopied(`${t.copyFailed} · ${data.email}`);
       }
     };
     const go = (href: string) => {
@@ -59,17 +64,17 @@ export function CommandPalette({ data, onClose, onTravel, onOpen }: Props) {
       else router.push(href);
     };
     return [
-      ...data.waypoints.map((w) => ({
+      ...data.sections.map((w) => ({
         id: `w-${w.id}`,
-        group: "waypoint" as const,
+        group: "section" as const,
         label: `${t.goTo} ${w.label}`,
         hint: `${pad(w.index)} · ${w.title}`,
         run: () => onTravel(w.id),
       })),
-      ...data.missions.map((m) => ({
+      ...data.projects.map((m) => ({
         id: `m-${m.slug}`,
-        group: "mission" as const,
-        label: `${m.codename} ${t.caseStudy}`,
+        group: "project" as const,
+        label: `${m.name} ${t.caseStudy}`,
         hint: m.title,
         run: () => go(`/work/${m.slug}`),
       })),
@@ -98,12 +103,12 @@ export function CommandPalette({ data, onClose, onTravel, onOpen }: Props) {
       },
       { id: "x-resume", group: "action", label: a.resume, run: () => go("/resume") },
       {
-        id: "x-commission",
+        id: "x-email",
         group: "action",
-        label: a.commission,
-        run: () => onTravel("commissions"),
+        label: a.copyEmail,
+        hint: copied ?? data.email,
+        run: copy,
       },
-      { id: "x-email", group: "action", label: a.copyEmail, hint: data.email, run: copy },
       { id: "x-recruiter", group: "action", label: a.recruiter, run: () => go("/?mode=recruiter") },
       {
         id: "x-scan",
@@ -115,22 +120,8 @@ export function CommandPalette({ data, onClose, onTravel, onOpen }: Props) {
           setScan(!getScan().on);
         },
       },
-      ...(document.documentElement.dataset.world === "live" && matchMedia("(pointer: fine)").matches
-        ? [
-            {
-              id: "x-photo",
-              group: "action" as const,
-              label: a.photo,
-              keys: "P",
-              run: () => {
-                onClose();
-                setPhoto(true);
-              },
-            },
-          ]
-        : []),
     ];
-  }, [data, theme, onClose, onTravel, onOpen, router]);
+  }, [data, theme, copied, onClose, onTravel, onOpen, router]);
 
   const results = useMemo(
     () =>

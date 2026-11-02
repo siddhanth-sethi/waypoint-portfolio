@@ -310,3 +310,102 @@ The brief lists sound in Phase 5, but the Phase 5 request named only the simulat
 ### D-052 · E2E timing in software rendering
 
 CI's headless Chromium renders WebGL and backdrop blur on the CPU (SwiftShader) across parallel workers. Global `expect` timeout is 10s. The two tests that run the world in software use small viewports so they don't starve other workers. The suite passed 414/414 across three runs at 2× repetition.
+
+---
+
+## Phase 6 — hardening
+
+### D-053 · Fonts: only the display face preloads; body and mono use `display: optional`
+
+The baseline Recruiter mobile score was 92, with LCP 3.25s. The LCP element is body text that actually paints at first paint (~50ms observed). But when Geist arrived it re-rendered the text slightly larger, and Chrome recorded that redraw as a new, later LCP. Changes:
+
+- **Geist and Geist Mono:** `display: optional`, no preload (the brief already says to preload the display font only).
+- **Mono fallback:** the system monospace (`ui-monospace`, Menlo, Consolas, Roboto Mono), not Next's Arial-based metric match, so a first paint before Geist Mono arrives still reads as the mono HUD.
+- **Unbounded:** preloaded, one weight (800, the only weight used), `swap`.
+
+**Tested and rejected:** Next's experimental `inlineCss`. It duplicated the styles into the RSC payload (HTML grew from 9 KB to 52 KB gz), made LCP worse (2.77s) and introduced layout shift.
+
+### D-054 · A simulation already on screen waits for a click
+
+On the case studies the diagram is visible at load, and swapping in the taller simulation caused CLS 0.10–0.11. Diagrams that are offscreen when the motion layer reaches them still swap automatically. Diagrams already on screen get an overlaid **▶ Run simulation** button: no layout change, the chunk prefetches, and the swap follows user input (which CLS excludes). Case-study CLS is now 0.
+
+### D-055 · Self-hosted, tightly subset fonts
+
+`scripts/subset-fonts.py` (fontTools) builds `app/fonts/*.woff2` from Google's latin subsets (`assets/fonts/`, OFL). It keeps Basic Latin plus the 38 non-ASCII characters the site renders, and trims the variable weight axis to the 400–600 range in use. Total: **33 KB, against 72 KB.** It also emits static TTFs to `assets/og/` for `next/og`, which reads neither WOFF2 nor variable fonts. The 26 KB scaffold `favicon.ico` (High priority on the critical path) is replaced by an original 0.3 KB SVG emblem (`app/icon.svg`). Re-run the script when copy gains new characters.
+
+### D-056 · Analytics without bundle cost
+
+Vercel Web Analytics and Speed Insights load through their plain-script integration, injected after `load`, and render only for builds on Vercel (`VERCEL=1`). Both are cookieless; Speed Insights reads the buffered vitals. They add nothing to initial JS. They still need enabling in the Vercel dashboard (CONTENT_TODO §11).
+
+### D-057 · Lighthouse is measured over HTTP/2, as deployed
+
+`next start` speaks HTTP/1.1. Lighthouse's simulation then queues the page's 13 early requests over 6 connections, which made Recruiter LCP **bimodal: 1.81s or 2.31s with identical requests**. Its 5-run median failed the 2.0s budget. Production (Vercel) serves HTTP/2, so `scripts/h2-proxy.mjs` / `serve-h2.mjs` put the local production build behind an HTTP/2 + TLS proxy, and both Lighthouse CI gates measure that. Over HTTP/2 the result is stable: Recruiter LCP 1.86s in every run. Both protocols' numbers are recorded in `checkpoints/phase-6/report.md`; the budget itself is unchanged.
+
+The CI gate (`.github/workflows/ci.yml`, `lighthouserc.*.json`) takes the median of 5 runs and asserts:
+
+- **Mobile:** Recruiter perf ≥ 95, LCP ≤ 2.0s, TBT ≤ 200ms, CLS ≤ 0.05, and a11y / best practices / SEO at 100. Resume and case study: perf ≥ 90, CLS ≤ 0.05, a11y and SEO 100.
+- **Desktop:** full experience perf ≥ 85, Recruiter perf ≥ 95.
+
+CI runners have no GPU, so there the world is Off. Own runs with the M4 GPU are in the report.
+
+### D-058 · SEO surfaces
+
+- `app/sitemap.ts`: every public page; `/lab` unlisted.
+- `app/robots.ts`: disallows `/lab` and `/api/`.
+- Canonical URLs on every page.
+- Open Graph and Twitter defaults.
+- Dynamic Open Graph cards (`next/og`, prerendered) for home and each mission, in the site's frame / mono / Unbounded / aurora language.
+- JSON-LD: `Person` and `WebSite` (home), `Person` (Recruiter), `SoftwareSourceCode` (missions), `Article` (local posts). Serialised with `<` escaped, built only from confirmed content. Personal-profile placeholders such as X are already stripped.
+
+A smoke test checks all of it.
+
+### D-059 · Cross-browser and low-end
+
+- **Engines:** Playwright now runs the e2e suite on Chromium (desktop, plus Pixel for Android Chrome), Firefox, WebKit (desktop Safari) and WebKit iPhone. 179 tests pass; 15 are skipped by design (keyboard-only tests on touch projects, and Chromium-only SwiftShader checks).
+- **Interaction latency:** at 6× CPU throttling (Event Timing API, the data behind INP), every interaction stays ≤ 112ms on desktop and ≤ 160ms on a phone viewport (budget 200ms). Under that load, Auto stepped the world down to Medium.
+- **Pixel audit:** `npm run colors` checks 32 frames (every section × both themes, Scan Mode, Recruiter Mode, sub-pages, 404, with the live world) and finds 0 red pixels and 0 orange areas. A built-in self-test proves the detector catches planted red and orange first. The first version silently passed everything, because it fed 0–255 values to a 0–1 colour function.
+
+### D-060 · Budget headroom is now 0.2 KB
+
+`/` ships 179.8 KB gz of initial JS (Recruiter 178.1 KB): React + Next take ~166 KB before any app code. Phase 7 polish must not add client JS to the initial bundle; anything new goes into a lazy chunk.
+
+---
+
+## R1 — cleanup pass (before Phase 7)
+
+Siddhanth's R1 instruction (2026-11-02) overrides `PORTFOLIO_BRIEF.md` wherever they conflict. It supersedes, in whole or in part: D-020 (Resume CTA target), D-025 (GitHub stats), D-027 (commission form), D-035 (boot steps), D-036 (Ranked atmosphere), D-039 (Konami, achievements, controls toast), D-045 (beacon, path, constellation, six stones), D-049 (scan HUD button, "How this site is built" link) and D-050 (Photo Mode).
+
+### D-061 · Five sections, no gaming language, no availability
+
+- **Sections:** Hero, About, Work, Skills, Contact (`content/sections.ts`). Deleted with everything tied to them: Ranked (live-stats section, `/api/stats/*`, GitHub fetcher, Charts, SyncAge), Training Grounds, Journey Log, Commissions (form, server action, `lib/commission`, Resend wiring and env vars) and Off-Duty (game covers, `content/games.ts`). The rail, indices, map, nav, palette and camera path all derive from the enabled list, so they renumber themselves (`001 / 005`).
+- **Writing stays, hidden:** the Writing section (was "Archive"), `/writing/[slug]` and RSS are kept but render only once an article exists, as before. It would become a sixth section then. Reverse by deleting `components/sections/Writing.tsx` and the `writing` entry in `content/sections.ts`.
+- **Facts that had a home in deleted sections:** roles and education now live in the About facts table, Recruiter Mode and `/resume` only (`content/experience.ts`). LeetCode and JEE remain in About and Skills. The stats snapshot cron stays, LeetCode only.
+- **Renames:** Character Sheet → About, Missions → Work, Loadout → Skills (ids `#about`, `#work`, `#skills`; the hero is `#hero`). Inside Skills, Equipped/Inventory/Badges/Stats → Core/All skills/Certifications/Numbers; on project cards, Objective/Loadout/Objectives completed → Problem/Stack/Highlights; the Map is "Site map" with no explored count or visited markers; Settings has no Progress tab; 404 says "Back to home".
+- **Removed:** the availability chip, the "Player" role, the commissions link, the closing marquee, the credits/session/build footer, achievements and their toasts, the toast system itself (copy confirms in its own button), the Konami code, Photo Mode, section coordinates, the `WAYPOINT_01 · ORIGIN` leader label, the play sigil, and the `[HOLD F · SCAN] [P · PHOTO]` footer buttons. The footer is one line: `© 2026 Siddhanth Sethi` with Email, LinkedIn, GitHub and LeetCode.
+- **Scan Mode stays:** hold F, ⌘K → "Toggle scan mode", the touch-screen button and `?scan=1`. Desktop no longer has a visible Scan button, an accepted exception to "every key has a visible button" until Scan Mode's future is decided.
+- **Internal names are unchanged:** `waypoint:*` localStorage keys and window events, the `components/hud/` folder, the `hud-*` CSS classes and the package name. Renaming storage keys would reset visitors' saved preferences. A Playwright test (`smoke.spec.ts`) fails if any banned word reaches a page's user-facing HTML.
+
+### D-062 · LogStream is LogPort
+
+Both of the project's `package.json` files (`logport-backend`, `logport-frontend`) and its code (`logport:queue`, `issuer: 'logport'`) use LogPort; the project has no README. The site, slug (`/work/logport`), simulation and diagrams now use it. The site has never been deployed, so `/work/logstream` simply 404s with no redirect. The resume PDF still says LogStream (CONTENT_TODO §2). Reverse by renaming `name` and `slug` in `content/projects.ts`.
+
+### D-063 · Case studies are written from the code
+
+`/work/[slug]` now shows: simulation, Problem, Constraints, Architecture (diagram + components), Key decisions & trade-offs, Failure modes handled, What I'd do differently, Results, Stack and Links. Every statement was checked against the source. LogPort: `backend/src`, `frontend/src`, `docker-compose.yml`, `clickhouse-config/init.sql` and CI. GraphSTL: the public repo, cloned fresh. Where a claim is about reasoning, it comes from the code's own comments. "What I'd do differently" is a code review written in Siddhanth's voice and is flagged as a draft (CONTENT_TODO §0).
+
+Numbers: LogPort's test counts were counted, not run (the suites need Redis and ClickHouse). GraphSTL's 46 tests were compiled and run locally, and all pass. Its benchmark was run three times on an Apple M4 at -O2 and is shown as a range with that context; that is a measurement, not an estimate, but it is flagged for Siddhanth to keep or replace. Throughput and latency remain placeholders and stay hidden. Content shape: `content/schema.ts → project`.
+
+### D-064 · LogPort's diagram: the API publishes
+
+`enqueueLog()` does LPUSH and then PUBLISH for every log, on the API's request path; the worker never publishes. The old schematic and the simulation placed Redis Pub/Sub directly above the Redis list, so the branch read as the list or worker publishing. Pub/Sub now sits above the API, with a labelled `PUBLISH` wire, and the diagram description says so. The dashboard's label was also wrong: its throughput comes from polling `GET /api/v1/metrics`, not from the WebSocket. Both case studies render one `ArchDiagram` from data in `content/projects.ts`.
+
+### D-065 · World props tied to deleted sections are gone
+
+Removed: the harbour beacon and stepping-stone path (Journey/Commissions), the GraphSTL constellation lines and node stars (Ranked), the sixth sigil stone (Play), Photo Mode's orbit camera, depth of field and capture. Biomes are now vista, ruins, sky (Contact) and library (Writing). The camera path runs hero → about → work → skills → contact. The vista, ruins and sky posters were re-rendered from the current world (`npm run posters`). The library poster is kept until Writing is visible: the script now skips biomes whose section isn't on the page.
+
+### D-066 · Housekeeping
+
+- `playwright.config.ts` reads `E2E_PORT` (default 3100), because another project's server was holding 3100 during R1.
+- A running `next dev` from before R1 keeps regenerating `.next/dev/types/validator.ts` with the deleted `/api/stats/*` routes, which breaks `tsc` and `next build`. Restart the dev server once after pulling R1.
+- The "1 Issue" dev-overlay badge could not be reproduced. On this repo's dev server, across Chromium, Firefox and WebKit, at 1440 and 375, with full motion and reduced motion, every overlay, Scan, Photo, every graphics tier and both themes, Next's MCP `get_errors` and `get_compilation_issues` were empty. The only console output is two warnings: R3F's `THREE.Clock` deprecation, and postprocessing's GodRays asking for `<EffectComposer autoClear={false}>`. Neither is counted as an issue. The badge may have come from code R1 deleted, or from a browser extension (a hydration mismatch on `<body>`).
+- Initial JS after R1: `/` 178.7 KB gz (was 179.8), Recruiter 177.5 KB (was 178.1).

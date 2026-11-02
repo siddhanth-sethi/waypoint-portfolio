@@ -3,14 +3,14 @@ import { SCRAMBLE_CHARS, scrambleDuration, scrambleFrame } from "./scramble";
 
 describe("scrambleFrame", () => {
   it("is fully noise at 0 and exact at 1", () => {
-    const zero = scrambleFrame("RANKED", 0, () => 0);
+    const zero = scrambleFrame("SKILLS", 0, () => 0);
     expect(zero).toBe(SCRAMBLE_CHARS[0].repeat(6));
-    expect(scrambleFrame("RANKED", 1)).toBe("RANKED");
+    expect(scrambleFrame("SKILLS", 1)).toBe("SKILLS");
   });
 
   it("resolves left to right and keeps length", () => {
-    const mid = scrambleFrame("MISSIONS", 0.5, () => 0.99);
-    expect(mid.slice(0, 4)).toBe("MISS");
+    const mid = scrambleFrame("PROJECTS", 0.5, () => 0.99);
+    expect(mid.slice(0, 4)).toBe("PROJ");
     expect(mid).toHaveLength(8);
   });
 

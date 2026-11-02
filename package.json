@@ -15,7 +15,9 @@
     "test:e2e": "playwright test",
     "stats:snapshot": "tsx scripts/snapshot-stats.mts",
     "posters": "tsx scripts/posters.mts",
-    "fps": "tsx scripts/fps.mts"
+    "fps": "tsx scripts/fps.mts",
+    "lighthouse": "tsx scripts/lighthouse.mts",
+    "colors": "tsx scripts/colors.mts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.1",
@@ -44,6 +46,7 @@
     "@types/three": "^0.186.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "lighthouse": "^13.5.0",
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
