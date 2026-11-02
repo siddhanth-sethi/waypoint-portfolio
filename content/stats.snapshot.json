@@ -1,12 +1,12 @@
 {
-  "syncedAt": "2026-10-01T06:06:39.004Z",
+  "syncedAt": "2026-11-02T21:47:12.960Z",
   "leetcode": {
     "username": "sid_1105",
     "rating": 1961,
     "badge": "Knight",
-    "topPercentage": 3.25,
-    "globalRanking": 27757,
-    "totalParticipants": 884439,
+    "topPercentage": 3.27,
+    "globalRanking": 28175,
+    "totalParticipants": 890724,
     "contestsAttended": 15,
     "solved": {
       "all": 305,
@@ -15,9 +15,9 @@
       "hard": 54
     },
     "available": {
-      "easy": 968,
-      "medium": 2122,
-      "hard": 979
+      "easy": 975,
+      "medium": 2138,
+      "hard": 987
     },
     "history": [
       {
