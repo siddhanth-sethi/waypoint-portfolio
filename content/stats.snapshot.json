@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-10T23:03:18.749Z",
+  "syncedAt": "2026-12-13T04:39:28.959Z",
   "leetcode": {
     "username": "sid_1105",
     "rating": 1961,
@@ -15,9 +15,9 @@
       "hard": 54
     },
     "available": {
-      "easy": 979,
-      "medium": 2160,
-      "hard": 999
+      "easy": 980,
+      "medium": 2162,
+      "hard": 1000
     },
     "history": [
       {
