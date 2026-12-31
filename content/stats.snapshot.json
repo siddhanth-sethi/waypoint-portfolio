@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-30T23:31:08.900Z",
+  "syncedAt": "2026-12-31T19:58:58.222Z",
   "leetcode": {
     "username": "sid_1105",
     "rating": 1961,
@@ -9,9 +9,9 @@
     "totalParticipants": 897632,
     "contestsAttended": 15,
     "solved": {
-      "all": 309,
-      "easy": 73,
-      "medium": 181,
+      "all": 313,
+      "easy": 76,
+      "medium": 182,
       "hard": 55
     },
     "available": {
